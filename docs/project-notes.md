@@ -31,6 +31,7 @@ The whole demo works in a browser at phone and tablet sizes. It has not yet been
 
 - Run `npm run check` before each commit. It covers types, lint and tests.
 - Add packages with `npx expo install`, so the versions match.
+- Keep `ios` and `android` in `package.json` as `expo start -i` and `expo start -a`. Written as `--ios` and `--android`, Expo changes them to full native builds when it makes the native folders.
 - Screens call `src/services/`, never the data files directly, for anything a real service would supply.
 - Under Jest, animations don't run, so the open menu still counts as hidden. The tests use `includeHiddenElements` for it.
 - The loading layer over a web page must let taps through (`pointerEvents: 'none'`), or it swallows the first tap while it fades.
