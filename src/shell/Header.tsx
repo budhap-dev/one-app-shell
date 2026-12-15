@@ -2,14 +2,14 @@ import { useDrawerStatus } from '@react-navigation/drawer';
 import { useIsFocused } from '@react-navigation/native';
 import { useEffect, useRef } from 'react';
 import { Pressable, View, type HostInstance } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { appName, customerById } from '../config';
+import { countOf } from '../state/logic';
 import { useStore } from '../state/store';
-import { bouncy } from '../theme/motion';
-import { color, radius, space, touch } from '../theme/tokens';
+import { color, space, touch } from '../theme/tokens';
 import { focusOn } from '../ui/announce';
 import { IconButton } from '../ui/Button';
+import { Count } from '../ui/Count';
 import { Logo } from '../ui/Logo';
 import { Text } from '../ui/Text';
 import { goHome, goTo, openMenu } from './navigate';
@@ -28,6 +28,7 @@ export function Header() {
   }, [here, open]);
 
   const count = state.list.length;
+  const buying = countOf(state.basket);
   const { fullName, firstName } = customerById(state.customerId);
   const initials = fullName.split(/\s+/).map((word) => word[0]).join('').slice(0, 2).toUpperCase();
   return (
@@ -43,21 +44,10 @@ export function Header() {
         <IconButton icon="list" say={`Shopping list, ${count} ${count === 1 ? 'item' : 'items'}`} tint={color.onBrand} onPress={() => goTo('List')}>
           {count > 0 && <Count count={count} />}
         </IconButton>
+        <IconButton icon="basket" say={`Your basket, ${buying} ${buying === 1 ? 'item' : 'items'}`} tint={color.onBrand} onPress={() => goTo('Basket')}>
+          {buying > 0 && <Count count={buying} />}
+        </IconButton>
       </View>
     </View>
-  );
-}
-
-function Count({ count }: { count: number }) {
-  const still = useReducedMotion();
-  const scale = useSharedValue(1);
-  useEffect(() => {
-    if (!still) scale.set(withSequence(withTiming(1.5, { duration: 110 }), withSpring(1, bouncy)));
-  }, [count, scale, still]);
-  const bump = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
-  return (
-    <Animated.View style={[{ position: 'absolute', top: 2, right: 2, minWidth: 20, height: 20, paddingHorizontal: space.xs, borderRadius: radius.pill, backgroundColor: color.highlight, alignItems: 'center', justifyContent: 'center' }, bump]}>
-      <Text strong size="tiny" tint={color.onHighlight} allowFontScaling={false}>{count}</Text>
-    </Animated.View>
   );
 }

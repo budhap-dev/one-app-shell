@@ -9,7 +9,7 @@ import { appColour, appTint, color, space } from '../../theme/tokens';
 import { announce } from '../../ui/announce';
 import { AppIcon } from '../../ui/AppIcon';
 import { Button, IconButton } from '../../ui/Button';
-import { Skeleton } from '../../ui/Skeleton';
+import { Loader } from '../../ui/Loader';
 import { Text } from '../../ui/Text';
 import type { FrameHandle } from './frameTypes';
 import { readMessage } from './messages';
@@ -42,12 +42,12 @@ function WebTab({ id }: { id: string }) {
 
   const onMessage = useCallback((raw: string, from: string) => {
     const message = readMessage(raw, from, home);
-    if (message?.type === 'session-needed') frame.current?.send({ type: 'session', firstName, session: 'demo-session' });
+    if (message?.type === 'session-needed') frame.current?.send({ type: 'session', firstName, session: state.session });
     if (message?.type === 'added-to-list') {
       dispatch({ type: 'add', product: message.productId });
       announce(`${products[message.productId].name} added to your shopping list`);
     }
-  }, [dispatch, firstName, home]);
+  }, [dispatch, firstName, home, state.session]);
 
   // Android's back button goes back in the page first, then leaves the tab.
   useFocusEffect(useCallback(() => {
@@ -98,8 +98,8 @@ function WebTab({ id }: { id: string }) {
         )}
         {!ready && (
           // Taps pass through, so the fade never swallows one meant for the page.
-          <Animated.View exiting={FadeOut.duration(steady.duration)} style={{ pointerEvents: 'none', position: 'absolute', inset: 0, backgroundColor: color.page, padding: space.l }}>
-            <Skeleton label={`Loading ${title}`} />
+          <Animated.View exiting={FadeOut.duration(steady.duration)} style={{ pointerEvents: 'none', position: 'absolute', inset: 0, backgroundColor: color.page, alignItems: 'center', justifyContent: 'center' }}>
+            <Loader label={`Opening ${title}`} />
           </Animated.View>
         )}
       </View>

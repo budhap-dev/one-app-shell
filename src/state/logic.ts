@@ -5,12 +5,21 @@ export type ListItem = { product: string; done: boolean };
 type Shop = { activeOffers: string[]; trolley: Record<string, number> };
 export type Receipt = { total: number; earned: number; items: number };
 export type State = {
+  /** The one sign-in that every tab shares. Empty until the customer signs in. */
+  session?: string;
   customerId: string;
   balance: number;
   list: ListItem[];
   activeOffers: string[];
+  /** Things to buy online, from any shop. */
+  basket: Record<string, number>;
+  /** What each shop's last order came to. */
+  ordered: Record<string, number>;
+  /** Things scanned in store. Never mixed with the basket. */
   trolley: Record<string, number>;
   lastScanned?: string;
+  /** Suggestions the customer has turned down on this shop. */
+  notNow: string[];
   receipt?: Receipt;
   personal: boolean;
   storeMode: boolean;
@@ -28,7 +37,11 @@ export type Action =
   | { type: 'scan'; product: string }
   | { type: 'finish' }
   | { type: 'new-shop' }
-  | { type: 'customer'; id: string }
+  | { type: 'basket'; product: string; by: 1 | -1 }
+  | { type: 'list-to-basket' }
+  | { type: 'check-out'; app: string }
+  | { type: 'not-now'; product: string }
+  | { type: 'sign-in'; id: string; session: string }
   | { type: 'set'; key: 'personal' | 'storeMode' | 'failWeb' | 'failPicks'; on: boolean }
   | { type: 'start-again' };
 
@@ -37,8 +50,11 @@ const journey = (id: string) => ({
   balance: customerById(id).balance,
   list: [],
   activeOffers: [],
+  basket: customerById(id).basket,
+  ordered: {},
   trolley: {},
   lastScanned: undefined,
+  notNow: [],
   receipt: undefined,
 });
 
@@ -56,6 +72,12 @@ const pence = (amount: number) => Math.round(amount * 100);
 
 export const trolleyTotal = (trolley: State['trolley']) =>
   pounds(Object.entries(trolley).reduce((sum, [id, count]) => sum + pence(products[id].price) * count, 0));
+
+export const countOf = (basket: Record<string, number>) => Object.values(basket).reduce((sum, count) => sum + count, 0);
+
+/** The part of the basket that one shop will fill. */
+export const basketFor = (state: Pick<State, 'basket'>, app: string) =>
+  Object.fromEntries(Object.entries(state.basket).filter(([id]) => products[id].app === app));
 
 /** Active offers on things in the trolley. Each one counts once, however many were scanned. */
 export const offersInTrolley = (state: Shop): Offer[] =>
@@ -94,8 +116,30 @@ export function reducer(state: State, action: Action): State {
         lastScanned: action.product,
         list: state.list.map((item) => (item.product === action.product ? { ...item, done: true } : item)),
       };
+    case 'basket': {
+      if (!products[action.product]) return state;
+      const { [action.product]: had = 0, ...others } = state.basket;
+      const count = had + action.by;
+      return { ...state, basket: count > 0 ? { ...state.basket, [action.product]: count } : others };
+    }
+    case 'list-to-basket': {
+      const basket = { ...state.basket };
+      for (const { product, done } of state.list) if (!done) basket[product] ??= 1;
+      return { ...state, basket, list: state.list.map((item) => ({ ...item, done: true })) };
+    }
+    case 'check-out': {
+      const going = basketFor(state, action.app);
+      if (!countOf(going)) return state;
+      return {
+        ...state,
+        basket: Object.fromEntries(Object.entries(state.basket).filter(([id]) => !going[id])),
+        ordered: { ...state.ordered, [action.app]: trolleyTotal(going) },
+      };
+    }
+    case 'not-now':
+      return { ...state, notNow: [...state.notNow, action.product] };
     case 'finish': {
-      const items = Object.values(state.trolley).reduce((sum, count) => sum + count, 0);
+      const items = countOf(state.trolley);
       if (!items || state.receipt) return state;
       const earned = moneyEarned(state);
       return {
@@ -105,9 +149,9 @@ export function reducer(state: State, action: Action): State {
       };
     }
     case 'new-shop':
-      return { ...state, trolley: {}, lastScanned: undefined, receipt: undefined };
-    case 'customer':
-      return { ...state, ...journey(action.id), run: state.run + 1 };
+      return { ...state, trolley: {}, lastScanned: undefined, notNow: [], receipt: undefined };
+    case 'sign-in':
+      return { ...state, ...journey(action.id), session: action.session, run: state.run + 1 };
     case 'set':
       return { ...state, [action.key]: action.on };
     case 'start-again':

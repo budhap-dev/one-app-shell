@@ -28,6 +28,7 @@ export const icons = define({
   back: 'arrow-left',
   close: 'close',
   next: 'chevron-right',
+  basket: 'cart-outline',
   list: 'format-list-checks',
   orders: 'package-variant-closed',
   saved: 'heart-outline',
@@ -35,6 +36,7 @@ export const icons = define({
   offer: 'tag-outline',
   receipt: 'receipt-text-outline',
   store: 'storefront-outline',
+  place: 'map-marker-outline',
   bell: 'bell-outline',
   privacy: 'shield-account-outline',
   help: 'help-circle-outline',
@@ -42,6 +44,7 @@ export const icons = define({
 
   // Actions and states
   add: 'plus',
+  less: 'minus',
   tick: 'check',
   remove: 'trash-can-outline',
   reload: 'refresh',

@@ -3,6 +3,7 @@ import { createNavigationContainerRef, DrawerActions, StackActions } from '@reac
 
 type ScreenParams = {
   List: undefined;
+  Basket: undefined;
   MemberCard: undefined;
   Privacy: undefined;
   Next: undefined;

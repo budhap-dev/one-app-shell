@@ -1,6 +1,6 @@
 // Checks the files in customise/, so a typing mistake there gives a clear message.
 import colours from '../customise/colours.json';
-import { customers, ideas, offers, popular, products, tabs } from '../src/config';
+import { customers, ideas, inStore, offers, popular, products, tabs } from '../src/config';
 import { contrast } from '../src/theme/contrast';
 import { contrastPairs } from '../src/theme/tokens';
 import { icons } from '../customise/icons';
@@ -23,8 +23,15 @@ test('every offer, pick and reason points at something that exists', () => {
   customers.forEach((c) => {
     c.picks.forEach((pick) => need(products[pick.product], `customers.json: ${c.id}'s pick "${pick.product}" is not in products.json`));
     c.offers.forEach((id) => need(offers[id], `customers.json: ${c.id}'s offer "${id}" is not in offers.json`));
+    Object.keys(c.basket).forEach((id) => need(products[id], `customers.json: ${c.id}'s basket has "${id}", which is not in products.json`));
     c.because.forEach((b) => need(tabs[b.from], `customers.json: ${c.id} has a reason from "${b.from}", which is not in app.json`));
   });
+  expect(problems).toEqual([]);
+});
+
+test('the store knows where every product is, and only suggests real ones', () => {
+  Object.keys(products).forEach((id) => need(inStore.places[id]?.aisle, `in-store.json: "${id}" needs an aisle in places`));
+  Object.entries(inStore.goesWith).forEach(([id, others]) => [id, ...others].forEach((one) => need(products[one], `in-store.json: goesWith uses "${one}", which is not in products.json`)));
   expect(problems).toEqual([]);
 });
 

@@ -5,12 +5,13 @@ import { useStore } from '../state/store';
 import { color, radius, space, touch } from '../theme/tokens';
 import { announce } from '../ui/announce';
 import { AppIcon } from '../ui/AppIcon';
-import { IconButton } from '../ui/Button';
+import { Button, IconButton } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { ProductPicture } from '../ui/ProductPicture';
 import { DetailScreen } from '../ui/Screen';
 import { SearchBox, SearchResults } from '../ui/Search';
 import { Text } from '../ui/Text';
+import { goTo } from './navigate';
 
 export function ListScreen() {
   const { state, dispatch } = useStore();
@@ -60,6 +61,19 @@ export function ListScreen() {
               </View>
             );
           })}
+          {left > 0 && (
+            <Button
+              wide
+              label={`Buy ${left === 1 ? 'it' : `these ${left}`} online`}
+              icon="basket"
+              kind="outline"
+              onPress={() => {
+                dispatch({ type: 'list-to-basket' });
+                announce(`${left} ${left === 1 ? 'item' : 'items'} moved to your basket`);
+                goTo('Basket');
+              }}
+            />
+          )}
         </Card>
       )}
     </DetailScreen>

@@ -1,10 +1,10 @@
 # One app shell
 
-A demo of one shopping app that joins up four services. Two tabs are websites shown inside the app, and two are built natively. A shared menu, shopping list and set of recommendations sit on top.
+A demo of one shopping app that joins up four services. Two tabs are websites shown inside the app, and two are built natively. One sign-in, menu, shopping list, basket and set of recommendations are shared by all four.
 
 Everything is made up: the names, customers, prices and offers. There is no sign-in, no payment and no tracking in the app.
 
-![For you, the menu, Food, Perks and Scan on a phone](docs/screenshots/phone.png)
+![Sign in, For you, Food, Scan and the basket on a phone](docs/screenshots/phone.png)
 
 ![For you on a tablet](docs/screenshots/tablet.png)
 
@@ -50,10 +50,11 @@ Everything you are likely to change is in the [customise](customise) folder. Sav
 
 | To change | Edit |
 |---|---|
-| App name, tab names, currency, web addresses | `customise/app.json` |
-| Customers: names, balances, plans, picks and offers | `customise/customers.json` |
+| App name, tab names, currency, web addresses, delivery wording | `customise/app.json` |
+| Customers: names, balances, plans, picks, offers and starting baskets | `customise/customers.json` |
 | Products and prices | `customise/products.json` |
 | Offers | `customise/offers.json` |
+| Store name, aisles, stock, and what goes with what | `customise/in-store.json` |
 | Picks shown when personalisation is off | `customise/popular.json` |
 | Colours | `customise/colours.json` |
 | The What's next ideas | `customise/ideas.json` |
@@ -67,7 +68,7 @@ Some things to know:
 - **Keep the ids.** `food`, `style`, `perks` and `scan` are internal ids that link the files together. Change their `title` instead, which is the name people see. The same goes for product, offer and customer ids, unless you change them everywhere.
 - **Restart for the app name.** After changing `appName`, stop the app and run it again.
 - **Check your changes** with `npm test`. It says in plain words if, for example, a customer has an offer that doesn't exist, or a colour is too hard to read against its background.
-- **Add a customer** by copying a block in `customers.json` and giving it a new `id`. They appear in the menu under Demo controls.
+- **Add a customer** by copying a block in `customers.json` and giving it a new `id`. They appear on the sign-in screen, and in the menu under Demo controls.
 - **Banner pictures** for a customer's `picture` are `sun`, `school`, `baby` and `popular`. The drawings are in `src/ui/art.ts`.
 - **A few words are in the code.** The sample rows on placeholder pages are in `src/shell/menuEntries.ts`, and in the `index.tsx` of each folder in `src/miniapps/`.
 
@@ -81,20 +82,22 @@ Many websites don't allow themselves to be shown inside another web page, so a r
 
 If you add real brand names, logos, fonts, internal web addresses or customer data, keep that copy off public sites, including a public fork of this repository.
 
-## The demo, in about three minutes
+## The demo, in about four minutes
 
-1. Start the app. Four tiles become one, and For you greets Maya with "A week in the sun".
+1. Start the app. Four tiles become one. Tap **Continue as Maya**: one sign-in for all four apps. For you greets Maya with "A week in the sun".
 2. Open **Why am I seeing this?**
 3. Add the sun cream to the list. The count at the top goes up.
 4. Open the menu. Items come from all four apps. Open the member card.
-5. Open Food, then Style. Both are websites inside the app. Add something from the Food page, and the same list grows.
+5. Open Food, then Style. Both are websites inside the app, and both already know Maya is signed in. Add something from the Food page, and the same list grows.
 6. Open Perks and activate the sun cream offer.
-7. Open Scan and scan the sun cream. It is ticked off the list and the offer applies. Finish, and Perks shows £2.00 more.
-8. In the menu, under Demo controls, switch to Owen, then Leila. Everything on For you changes.
-9. Turn on **Make recommendations fail**. Popular picks show, with no error.
-10. Finish on **What's next**, and try One search and Store mode.
+7. Open Scan and scan the sun cream. It is ticked off the list and the offer applies. A beach towel is suggested, with its aisle. Kids’ swim shorts would go too, but this store has none, so they are not suggested.
+8. Open the basket, at the top right. Food and Style are together, each with its own checkout. The scanned items are kept apart. Check out with Food.
+9. Go back and finish the scan. Perks shows £2.00 more.
+10. In the menu, under Demo controls, switch to Owen, then Leila. Everything on For you changes.
+11. Turn on **Make recommendations fail**. Popular picks show, with no error.
+12. Finish on **What's next**, and try One search and Store mode.
 
-**Start again** in Demo controls resets everything for the next showing.
+**Start again** in Demo controls resets everything, and goes back to the sign-in screen, for the next showing.
 
 ## How it is built
 
@@ -107,7 +110,7 @@ React Native with Expo and TypeScript.
 | `src/miniapps/` | One folder for each of the four apps, and `registry.ts`, which lists them |
 | `src/foryou/`, `src/next/` | The opening screen, and What's next |
 | `src/services/` | Mocked services. To connect a real one, change its file here |
-| `src/state/` | The rules for the list, offers, scanning and balance |
+| `src/state/` | The rules for the list, basket, offers, scanning and balance |
 | `src/theme/` | Sizes, spacing, colours by role, and animation timings |
 
 **To add a fifth app:** add a folder in `src/miniapps/` that exports a manifest like the others, add it to the list in `registry.ts`, and add its name and colours in `customise/`. The shell builds its tab and menu items from that.

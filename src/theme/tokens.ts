@@ -26,6 +26,7 @@ export const color = {
   viewfinder: '#171020',
   onViewfinder: white,
   clear: 'transparent',
+  shadow: 'rgba(20, 8, 28, 0.18)',
 };
 
 const tabPairs: Record<string, Pair> = colours.tabs;

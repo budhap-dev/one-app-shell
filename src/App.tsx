@@ -10,7 +10,8 @@ import type { MiniApp } from './miniapps/types';
 import { AppsContext } from './shell/AppsContext';
 import { Launch } from './shell/Launch';
 import { Shell } from './shell/Shell';
-import { StoreProvider } from './state/store';
+import { SignInScreen } from './shell/SignInScreen';
+import { StoreProvider, useStore } from './state/store';
 import { color } from './theme/tokens';
 import { LiveRegion } from './ui/announce';
 
@@ -24,7 +25,7 @@ export default function App({ apps = miniApps }: { apps?: MiniApp[] }) {
         <AppsContext.Provider value={apps}>
           <StoreProvider>
             <StatusBar style="light" />
-            <Shell />
+            <SignedIn />
             <Launch />
             <LiveRegion />
           </StoreProvider>
@@ -32,4 +33,10 @@ export default function App({ apps = miniApps }: { apps?: MiniApp[] }) {
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
+}
+
+/** Nothing in the app opens until there is a session for it to use. */
+function SignedIn() {
+  const { state } = useStore();
+  return state.session ? <Shell /> : <SignInScreen />;
 }
