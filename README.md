@@ -114,6 +114,8 @@ React Native with Expo and TypeScript.
 
 `npm run check` runs the type check, lint and tests.
 
+Decisions, known gaps and next steps are in [docs/project-notes.md](docs/project-notes.md).
+
 ## What has been checked
 
 - The whole demo above, in Chrome, at phone and tablet sizes.
