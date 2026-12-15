@@ -28,16 +28,16 @@ You need [Node](https://nodejs.org) 22.13 or newer. No phone or emulator is need
 
 | | iPhone or iPad | Android |
 |---|---|---|
-| You need | A Mac with Xcode 16.1 or newer, opened once to finish its set-up | Android Studio, with a virtual device made in its Device Manager |
+| You need | A Mac with Xcode 26.4 or newer, opened once to finish its set-up | Android Studio, with a virtual device made in its Device Manager |
 | First | Open the Simulator app | Start the virtual device |
 | Then run | `npm run ios` | `npm run android` |
 
 The first run installs a viewer app, Expo Go, on the simulator or emulator. If your network blocks that download, build the app itself instead. This takes longer the first time, and also gives you the real app icon and name:
 
-- iPhone: `npx expo run:ios`. This also needs [CocoaPods](https://cocoapods.org).
-- Android: `npx expo run:android`. If it can't find the Android SDK, set `ANDROID_HOME` to the SDK location shown in Android Studio's settings. On a Mac that is usually `~/Library/Android/sdk`.
+- iPhone: `npm run ios:build`. This also needs [CocoaPods](https://cocoapods.org). It runs `pod install` for you the first time. If you need to run that again yourself, use `npm run pods`.
+- Android: `npm run android:build`. If it can't find the Android SDK, set `ANDROID_HOME` to the SDK location shown in Android Studio's settings. On a Mac that is usually `~/Library/Android/sdk`.
 
-These create `ios/` and `android/` folders, which you can open in Xcode and Android Studio. After changing the app name or icon, run `npx expo prebuild --clean` to make them again.
+These create `ios/` and `android/` folders, which you can open in Xcode and Android Studio. After changing the app name or icon, run `npm run native:reset` to delete them and make them again.
 
 **On a work computer:**
 
