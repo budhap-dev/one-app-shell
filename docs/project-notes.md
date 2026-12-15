@@ -22,10 +22,29 @@ The whole demo works in a browser at phone and tablet sizes. It has not yet been
 | `food`, `style`, `perks` and `scan` are fixed ids, with separate titles | Names can change without touching code |
 | Tests read their names and prices from `customise/` | They still pass after the names and users change |
 | It runs in a browser as well as on phones | It can be shown on a laptop with nothing else installed. `public/phone.html` adds the phone frame |
-| For you is a hidden fifth route, not a tab | The tab bar stays on screen with nothing selected |
+| For you is the first tab, and belongs to the shell | It was reached only from the logo and the menu, and was too easy to miss. It isn't in the mini app registry |
 | Web pages can only send two messages, and the sender is checked | A page in a tab shouldn't be able to control the app. The rules are in `src/miniapps/web/messages.ts` |
 | `ios/` and `android/` are not in the repository | Expo makes them from `app.config.js` |
+| One session, created in `src/services/session.ts` and kept in the store | Every tab uses the same one. Signing out clears it everywhere |
+| One basket screen, but a separate checkout for each shop | Each shop keeps its own prices, stock, payment and refunds |
+| The scanned trolley is never mixed with the basket | Those items are already in the customer's hands, so they could be paid for twice |
+| Store suggestions only show what that store has, one at a time, with its aisle | A suggestion is no use in store if the customer can't find it |
+| The tab bar floats, and the open tab rises out of it in a bubble | It follows a design mockup. With reduced motion on, the bubble changes tab without moving |
+| `Loader` for whole-screen waits, `Skeleton` inside a page | The skeleton keeps the layout from jumping. The loader suits waits with no layout yet |
 | Light theme only | Colours are named by role in `src/theme/tokens.ts`, so a dark theme can be added later |
+
+## Making the single sign-in real
+
+The demo has no passwords and its session is made up. A real version needs:
+
+1. **One identity provider for all four services**, using OpenID Connect. Each service must accept its sign-ins instead of keeping its own.
+2. **One customer record.** Someone with separate Food and Style accounts needs them linked, with their agreement. A matching email address is not enough proof unless both are verified.
+3. **In the shell:** replace `signIn` with the provider's own sign-in page, opened in the system browser, using the authorization code flow with PKCE. Keep tokens in the phone's secure storage, never in plain storage.
+4. **In the web tabs:** don't send the customer's tokens to the page. The shell asks for a code that works once and expires quickly, and the website exchanges it for its own session. The `session` message in `WebMiniApp.tsx` is where that code would go.
+5. **In native mini apps from other teams:** pass a function that returns a current access token, so they never store one or refresh it themselves.
+6. **Sign out** that ends the session with the provider and in both websites, not only in the app.
+
+Start by asking who runs sign-in for each of the four services today, and whether any two already share it.
 
 ## Good to know when changing code
 

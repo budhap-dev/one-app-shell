@@ -1,7 +1,8 @@
 import { Pressable, ScrollView, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { customers } from '../config';
+import { customerById, customers } from '../config';
+import { signIn } from '../services/session';
 import { useStore } from '../state/store';
 import { slideIn } from '../theme/motion';
 import { color, radius, space, touch } from '../theme/tokens';
@@ -25,6 +26,7 @@ function follow({ id, to }: MenuEntry) {
 /** `opened` goes up each time the menu opens, so the items follow each other in again. */
 export function Menu({ opened = 0 }: { opened?: number }) {
   const { top, bottom } = useSafeAreaInsets();
+  const { state, dispatch } = useStore();
   const groups = groupedMenu(useApps());
   let index = 1;
   return (
@@ -47,6 +49,7 @@ export function Menu({ opened = 0 }: { opened?: number }) {
             ))}
           </View>
         ))}
+        <Row icon="person" label="Sign out" caption={`Signed in everywhere as ${customerById(state.customerId).fullName}`} onPress={() => dispatch({ type: 'start-again' })} />
         <DemoControls />
       </ScrollView>
     </View>
@@ -87,8 +90,8 @@ function DemoControls() {
               accessibilityRole="radio"
               accessibilityLabel={`${customer.firstName}, ${customer.about}`}
               aria-checked={chosen}
-              onPress={() => {
-                dispatch({ type: 'customer', id: customer.id });
+              onPress={async () => {
+                dispatch({ type: 'sign-in', id: customer.id, session: await signIn(customer.id) });
                 closeMenu();
                 goHome();
               }}
@@ -111,11 +114,7 @@ function DemoControls() {
         label="Start again"
         icon="reload"
         kind="outline"
-        onPress={() => {
-          dispatch({ type: 'start-again' });
-          closeMenu();
-          goHome();
-        }}
+        onPress={() => dispatch({ type: 'start-again' })}
       />
     </View>
   );

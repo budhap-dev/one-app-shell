@@ -1,65 +1,71 @@
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { MiniApp } from '../miniapps/types';
 import { useLayout } from '../theme/layout';
-import { bouncy, quick, spring } from '../theme/motion';
+import { spring } from '../theme/motion';
 import { color, radius, space } from '../theme/tokens';
 import { AppIcon } from '../ui/AppIcon';
 import { Text } from '../ui/Text';
 import { useApps } from './AppsContext';
+import { forYou } from './navigate';
 
-/** Tabs along the bottom, or down the left side on wider windows. No tab is selected on For you. */
+type TabItem = Pick<MiniApp, 'id' | 'title' | 'icon' | 'colour'>;
+
+const home: TabItem = { id: forYou, title: 'For you', icon: 'home', colour: { main: color.highlight, on: color.onHighlight } };
+/** The icon, gap and one line of text, with no padding. */
+const tabContent = 52;
+const barHeight = 68;
+const bubbleSize = 84;
+/** How far a tab rises under a finger. The open tab rests at 1. */
+const pressedLift = 1.15;
+
+/** For you, then the mini apps. A floating bar along the bottom, or down the left side on wider windows. */
 export function TabBar({ state, navigation }: BottomTabBarProps) {
-  const apps = useApps();
+  const tabs = [home, ...useApps()];
   const { wide, height } = useLayout();
   const { top, bottom, left } = useSafeAreaInsets();
   const still = useReducedMotion();
-  const [width, setWidth] = useState(0);
   const current = state.routes[state.index].name;
-  const index = apps.findIndex((app) => app.id === current);
+  const index = tabs.findIndex((item) => item.id === current);
   // Shorter on a phone held sideways, so all the tabs fit.
-  const railItem = Math.max(60, Math.min(84, (height - top - bottom - 90) / apps.length));
-  const step = wide ? railItem : width / apps.length;
-
-  const place = useSharedValue(Math.max(index, 0));
-  const visible = useSharedValue(index < 0 ? 0 : 1);
+  const railItem = Math.max(tabContent, Math.min(84, (height - top - bottom - 90) / tabs.length));
+  const place = useSharedValue(index);
   useEffect(() => {
-    if (index >= 0) place.set(still || visible.get() === 0 ? index : withSpring(index, spring));
-    visible.set(withTiming(index < 0 ? 0 : 1, quick));
-  }, [index, place, still, visible]);
-  const marker = useAnimatedStyle(() => ({
-    opacity: visible.get(),
-    transform: [wide ? { translateY: place.get() * step } : { translateX: place.get() * step }],
-  }));
+    place.set(still ? index : withSpring(index, spring));
+  }, [index, place, still]);
+  const marker = useAnimatedStyle(() => ({ transform: [{ translateY: place.get() * railItem }] }));
 
   return (
-    <View style={{ backgroundColor: color.surface, borderColor: color.divider, ...(wide ? { width: 96 + left, paddingLeft: left, borderRightWidth: 1 } : { borderTopWidth: 1, paddingBottom: bottom }) }}>
+    <View
+      style={wide
+        ? { width: 96 + left, paddingLeft: left, backgroundColor: color.surface, borderRightWidth: 1, borderColor: color.divider }
+        : { paddingTop: space.s, paddingHorizontal: space.m, paddingBottom: Math.max(bottom, space.m), backgroundColor: color.page }}
+    >
       <View
         testID={wide ? 'side-rail' : 'bottom-tabs'}
         accessibilityRole="tablist"
-        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-        style={{ flexDirection: wide ? 'column' : 'row', paddingTop: wide ? space.s : 0 }}
+        style={wide
+          ? { paddingTop: space.s }
+          : { flexDirection: 'row', width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: space.s, borderRadius: barHeight / 2, backgroundColor: color.surface, boxShadow: `0 2px 14px ${color.shadow}` }}
       >
-        <Animated.View
-          style={[
-            { position: 'absolute', backgroundColor: index < 0 ? color.clear : apps[index].colour.main, borderRadius: radius.pill },
-            wide ? { left: 0, top: space.s + railItem * 0.22, width: 5, height: railItem * 0.56 } : { top: 0, left: step * 0.25, width: step * 0.5, height: 4 },
-            marker,
-          ]}
-        />
-        {apps.map((app) => (
+        {wide && (
+          <Animated.View
+            style={[{ position: 'absolute', left: 0, top: space.s + railItem * 0.22, width: 5, height: railItem * 0.56, backgroundColor: tabs[index].colour.main, borderRadius: radius.pill }, marker]}
+          />
+        )}
+        {tabs.map((item) => (
           <Tab
-            key={app.id}
-            app={app}
+            key={item.id}
+            item={item}
             minHeight={wide ? railItem : undefined}
-            selected={app.id === current}
+            selected={item.id === current}
             onPress={() => {
-              const target = state.routes.find((route) => route.name === app.id);
+              const target = state.routes.find((route) => route.name === item.id);
               const event = navigation.emit({ type: 'tabPress', target: target?.key, canPreventDefault: true });
-              if (!event.defaultPrevented) navigation.navigate(app.id);
+              if (!event.defaultPrevented) navigation.navigate(item.id);
             }}
           />
         ))}
@@ -68,25 +74,54 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
   );
 }
 
-function Tab({ app, minHeight, selected, onPress }: { app: MiniApp; minHeight?: number; selected: boolean; onPress: () => void }) {
+/** The open tab sits in a bubble that rises out of the bar. A press raises it a little further, then it springs back. */
+function Tab({ item, minHeight, selected, onPress }: { item: TabItem; minHeight?: number; selected: boolean; onPress: () => void }) {
   const still = useReducedMotion();
-  const scale = useSharedValue(1);
+  const [pressed, setPressed] = useState(false);
+  const rest = selected ? 1 : 0;
+  const lift = useSharedValue(rest);
   useEffect(() => {
-    if (selected && !still) scale.set(withSequence(withTiming(0.8, { duration: 70 }), withSpring(1, bouncy)));
-  }, [scale, selected, still]);
-  const pop = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
+    lift.set(still ? rest : withSpring(rest, spring));
+  }, [lift, rest, still]);
+  const rail = minHeight !== undefined;
+  const size = rail ? Math.min(bubbleSize, minHeight) : bubbleSize;
+  // Less in the rail, where a short window leaves no room between the tabs.
+  const growth = rail ? 0.15 : 0.35;
+  // In the bar the bubble stands on the bottom edge and rises out of the top. In the rail it is centred.
+  const rise = rail ? 0 : space.s;
+  const bubble = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.max(0, lift.get() * 2)), transform: [{ scale: 0.5 + lift.get() * 0.5 }] }));
+  const icon = useAnimatedStyle(() => ({ transform: [{ translateY: -rise * lift.get() }, { scale: 1 + lift.get() * growth }] }));
+  const label = useAnimatedStyle(() => ({ transform: [{ translateY: (rail ? 1 : -2) * lift.get() }] }));
   return (
     <Pressable
       accessibilityRole="tab"
-      accessibilityLabel={app.title}
+      accessibilityLabel={item.title}
       aria-selected={selected}
       onPress={onPress}
-      style={{ ...(minHeight ? { minHeight } : { flex: 1, minHeight: 68 }), alignItems: 'center', justifyContent: 'center', gap: space.xs, paddingVertical: space.s, paddingHorizontal: 2 }}
+      onPressIn={() => {
+        setPressed(true);
+        if (!still) lift.set(withSpring(pressedLift, spring));
+      }}
+      onPressOut={() => {
+        setPressed(false);
+        // Finishes rising first, so a very quick tap still shows.
+        if (!still) lift.set(withSequence(withTiming(pressedLift, { duration: 120 }), withDelay(60, withSpring(rest, spring))));
+      }}
+      style={{ ...(rail ? { minHeight } : { flex: 1, minHeight: barHeight }), zIndex: pressed || selected ? 1 : 0, alignItems: 'center', justifyContent: 'center', gap: space.xs, paddingVertical: rail ? Math.min(space.s, (minHeight - tabContent) / 2) : space.s, paddingHorizontal: 2 }}
     >
-      <Animated.View style={[{ width: 48, height: 32, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? app.colour.main : color.clear }, pop]}>
-        <AppIcon name={app.icon} tint={selected ? app.colour.on : color.textMuted} />
+      <Animated.View
+        style={[
+          { pointerEvents: 'none', position: 'absolute', alignSelf: 'center', width: size, height: size, borderRadius: size / 2, backgroundColor: color.surface, boxShadow: `0 2px 10px ${color.shadow}` },
+          rail ? { top: (minHeight - size) / 2 } : { bottom: 0 },
+          bubble,
+        ]}
+      />
+      <Animated.View style={[{ pointerEvents: 'none', width: 48, height: 32, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? item.colour.main : color.clear }, icon]}>
+        <AppIcon name={item.icon} tint={selected ? item.colour.on : color.textMuted} />
       </Animated.View>
-      <Text strong={selected} muted={!selected} size="tiny" numberOfLines={2} maxFontSizeMultiplier={1.6} style={{ textAlign: 'center' }}>{app.title}</Text>
+      <Animated.View style={label}>
+        <Text strong={selected} muted={!selected} size="tiny" numberOfLines={2} maxFontSizeMultiplier={1.6} style={{ textAlign: 'center' }}>{item.title}</Text>
+      </Animated.View>
     </Pressable>
   );
 }

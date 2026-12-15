@@ -15,6 +15,7 @@ import { color } from '../theme/tokens';
 import { Hideable } from '../ui/Hideable';
 import { PlaceholderScreen } from '../ui/PlaceholderScreen';
 import { useApps } from './AppsContext';
+import { BasketScreen } from './BasketScreen';
 import { Header } from './Header';
 import { ListScreen } from './ListScreen';
 import { MemberCardScreen } from './MemberCardScreen';
@@ -67,6 +68,7 @@ function Main() {
         <Stack.Navigator screenOptions={{ headerShown: false, animation: still ? 'fade' : 'default' }}>
           <Stack.Screen name="Tabs" component={Tabs} />
           <Stack.Screen name="List" component={ListScreen} />
+          <Stack.Screen name="Basket" component={BasketScreen} />
           <Stack.Screen name="MemberCard" component={MemberCardScreen} />
           <Stack.Screen name="Privacy" component={PrivacyScreen} />
           <Stack.Screen name="Next" component={NextScreen} />

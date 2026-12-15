@@ -1,0 +1,34 @@
+{
+  "store": "High Street",
+  "places": {
+    "suncream": { "aisle": "Aisle 12, left side", "inStock": true },
+    "lollies": { "aisle": "Aisle 20, freezers", "inStock": true },
+    "towel": { "aisle": "Aisle 14, end of aisle", "inStock": true },
+    "swim": { "aisle": "Upstairs, children’s", "inStock": false },
+    "crackers": { "aisle": "Aisle 7, right side", "inStock": true },
+    "juice": { "aisle": "Aisle 7, left side", "inStock": true },
+    "polo": { "aisle": "Upstairs, schoolwear", "inStock": true },
+    "trousers": { "aisle": "Upstairs, schoolwear", "inStock": true },
+    "nappies": { "aisle": "Aisle 10, left side", "inStock": true },
+    "wipes": { "aisle": "Aisle 10, left side", "inStock": true },
+    "sleepsuit": { "aisle": "Aisle 11, right side", "inStock": true },
+    "muslin": { "aisle": "Aisle 11, right side", "inStock": true },
+    "milk": { "aisle": "Aisle 2, back wall", "inStock": true },
+    "bananas": { "aisle": "Aisle 1, by the door", "inStock": true }
+  },
+  "goesWith": {
+    "suncream": ["swim", "towel"],
+    "towel": ["suncream", "lollies"],
+    "swim": ["towel", "suncream"],
+    "trousers": ["polo"],
+    "polo": ["trousers"],
+    "crackers": ["juice", "bananas"],
+    "juice": ["crackers"],
+    "nappies": ["wipes", "sleepsuit"],
+    "wipes": ["nappies", "muslin"],
+    "sleepsuit": ["muslin"],
+    "muslin": ["sleepsuit"],
+    "milk": ["bananas"],
+    "bananas": ["milk"]
+  }
+}

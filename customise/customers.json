@@ -19,7 +19,8 @@
       { "product": "towel", "score": 0.81, "reason": "Goes with your saved swimwear" },
       { "product": "lollies", "score": 0.67, "reason": "Popular with families going away" }
     ],
-    "offers": ["o-suncream", "o-towel", "o-bananas"]
+    "offers": ["o-suncream", "o-towel", "o-bananas"],
+    "basket": { "milk": 1, "swim": 1 }
   },
   {
     "id": "owen",
@@ -40,7 +41,8 @@
       { "product": "polo", "score": 0.78, "reason": "Last bought a year ago" },
       { "product": "juice", "score": 0.71, "reason": "Goes with your lunchbox shop" }
     ],
-    "offers": ["o-crackers", "o-polo", "o-bananas"]
+    "offers": ["o-crackers", "o-polo", "o-bananas"],
+    "basket": { "juice": 2, "trousers": 1 }
   },
   {
     "id": "leila",
@@ -61,6 +63,7 @@
       { "product": "wipes", "score": 0.83, "reason": "Often bought with nappies" },
       { "product": "muslin", "score": 0.74, "reason": "Popular with new parents" }
     ],
-    "offers": ["o-nappies", "o-sleep", "o-bananas"]
+    "offers": ["o-nappies", "o-sleep", "o-bananas"],
+    "basket": { "wipes": 2, "muslin": 1 }
   }
 ]

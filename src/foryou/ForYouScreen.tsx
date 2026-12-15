@@ -10,11 +10,13 @@ import { useLayout } from '../theme/layout';
 import { rise } from '../theme/motion';
 import { appColour, color, radius, space, touch } from '../theme/tokens';
 import { AddToList } from '../ui/AddToList';
+import { announce } from '../ui/announce';
 import { AppIcon } from '../ui/AppIcon';
 import { planSvg } from '../ui/art';
 import { Balance } from '../ui/Balance';
-import { Button } from '../ui/Button';
+import { Button, IconButton } from '../ui/Button';
 import { Card } from '../ui/Card';
+import { tap } from '../ui/haptics';
 import { ProductPicture } from '../ui/ProductPicture';
 import { Page } from '../ui/Screen';
 import { Sheet } from '../ui/Sheet';
@@ -91,6 +93,7 @@ function AppLabel({ id }: { id: string }) {
 }
 
 function PickCard({ pick, upright }: { pick: Pick; upright: boolean }) {
+  const { dispatch } = useStore();
   const product = products[pick.product];
   return (
     <Card style={{ flex: 1, justifyContent: 'space-between' }}>
@@ -108,7 +111,18 @@ function PickCard({ pick, upright }: { pick: Pick; upright: boolean }) {
           <Text muted size="small">{pick.reason}</Text>
         </View>
       </Pressable>
-      <AddToList product={product.id} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s }}>
+        <AddToList product={product.id} />
+        <IconButton
+          icon="basket"
+          say={`Add ${product.name} to basket`}
+          onPress={() => {
+            dispatch({ type: 'basket', product: product.id, by: 1 });
+            announce(`${product.name} added to your basket`);
+            tap();
+          }}
+        />
+      </View>
     </Card>
   );
 }

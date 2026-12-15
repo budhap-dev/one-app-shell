@@ -4,7 +4,7 @@ import { appName } from '../config';
 import { appColour, space } from '../theme/tokens';
 import { Text } from './Text';
 
-const order = ['food', 'style', 'perks', 'scan'];
+export const logoOrder = ['food', 'style', 'perks', 'scan'];
 
 /** The four product colours joined into one square. */
 export function LogoMark({ size = 28 }: { size?: number }) {
@@ -12,7 +12,7 @@ export function LogoMark({ size = 28 }: { size?: number }) {
   const tile = (size - gap) / 2;
   return (
     <View aria-hidden importantForAccessibility="no-hide-descendants" style={{ width: size, height: size, flexDirection: 'row', flexWrap: 'wrap', gap }}>
-      {order.map((id) => (
+      {logoOrder.map((id) => (
         <View key={id} style={{ width: tile, height: tile, borderRadius: tile * 0.32, backgroundColor: appColour(id).main }} />
       ))}
     </View>

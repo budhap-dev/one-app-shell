@@ -29,6 +29,37 @@ test('the same product is only listed once, and unknown ones are ignored', () =>
 
 test('a new customer starts a new journey', () => {
   const used = run({ type: 'add', product: offer.product }, { type: 'activate', offer: offer.id }, { type: 'scan', product: offer.product }, { type: 'finish' });
-  const next = reducer(used, { type: 'customer', id: customers[1].id });
-  expect(next).toMatchObject({ list: [], activeOffers: [], trolley: {}, receipt: undefined, balance: customers[1].balance });
+  const next = reducer(used, { type: 'sign-in', id: customers[1].id, session: 'next' });
+  expect(next).toMatchObject({ list: [], activeOffers: [], trolley: {}, receipt: undefined, balance: customers[1].balance, basket: customers[1].basket, session: 'next' });
+});
+
+test('checking out with one shop leaves the other shops and the trolley alone', () => {
+  const ids = Object.keys(products);
+  const one = ids[0];
+  const other = ids.find((id) => products[id].app !== products[one].app)!;
+  const empty = { ...start(), basket: {} };
+  const state = [
+    { type: 'basket', product: one, by: 1 },
+    { type: 'basket', product: one, by: 1 },
+    { type: 'basket', product: other, by: 1 },
+    { type: 'scan', product: one },
+    { type: 'check-out', app: products[one].app },
+  ].reduce((s, a) => reducer(s, a as Action), empty);
+  expect(state.basket).toEqual({ [other]: 1 });
+  expect(state.trolley).toEqual({ [one]: 1 });
+  expect(state.ordered[products[one].app]).toBeCloseTo(products[one].price * 2);
+  expect(reducer(state, { type: 'basket', product: other, by: -1 }).basket).toEqual({});
+});
+
+test('buying the list online adds what is left, once, and ticks it off', () => {
+  const [one, other] = Object.keys(products);
+  const state = [
+    { type: 'add', product: one },
+    { type: 'add', product: other },
+    { type: 'toggle', product: other },
+    { type: 'list-to-basket' },
+    { type: 'list-to-basket' },
+  ].reduce((s, a) => reducer(s, a as Action), { ...start(), basket: {} });
+  expect(state.basket).toEqual({ [one]: 1 });
+  expect(state.list.every((item) => item.done)).toBe(true);
 });

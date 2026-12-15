@@ -17,6 +17,7 @@ import { ProductPicture } from '../../ui/ProductPicture';
 import { Page } from '../../ui/Screen';
 import { Sheet } from '../../ui/Sheet';
 import { Text } from '../../ui/Text';
+import { Suggestion } from './Suggestion';
 import { Viewfinder } from './Viewfinder';
 
 const pair = appColour('scan');
@@ -71,6 +72,7 @@ export function ScanScreen() {
       <Viewfinder product={state.lastScanned ?? next} count={scans} />
       <Button wide label="Scan an item" icon="scan" pair={pair} disabled={busy} onPress={() => scan(next)} />
       <Button wide label="Choose an item instead" kind="outline" disabled={busy} onPress={() => setPicking(true)} />
+      <Suggestion />
       <Card>
         <Text heading size="heading">Your trolley</Text>
         {!lines.length && <Text muted>Nothing here yet. Scan your first item to begin.</Text>}
