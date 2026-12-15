@@ -1,0 +1,108 @@
+# One app shell
+
+A demo of one shopping app that joins up four services. Two tabs are websites shown inside the app, and two are built natively. A shared menu, shopping list and set of recommendations sit on top.
+
+Everything is made up: the names, customers, prices and offers. There is no sign-in, no payment and no tracking in the app.
+
+![For you, the menu, Food, Perks and Scan on a phone](docs/screenshots/phone.png)
+
+![For you on a tablet](docs/screenshots/tablet.png)
+
+## Run it
+
+You need [Node](https://nodejs.org) 22.13 or newer. No phone or emulator is needed to run it in a browser.
+
+1. Choose **Code**, then **Download ZIP**, and unzip it. Or clone the repository.
+2. Open a terminal in the folder and run:
+
+   ```
+   npm install
+   npm run web
+   ```
+
+3. Open http://localhost:8081/phone.html to see it at phone size, with buttons for tablet sizes. http://localhost:8081 fills the whole window.
+
+**On a real phone:** install Expo Go from the app store, run `npm start`, and scan the code. The phone and computer must be on the same network. Work networks often block this, so use the browser if it doesn't connect.
+
+**On an emulator:** run `npm run android`, or `npm run ios` on a Mac with Xcode.
+
+**On a work computer:**
+
+- `npm install` uses whichever package registry your computer is set up for. If a package is blocked, ask your IT team. Don't turn off certificate checks.
+- The Expo tools send anonymous usage data to their makers. To stop that, set `EXPO_NO_TELEMETRY=1` before you run them.
+
+## Make it yours
+
+Everything you are likely to change is in the [customise](customise) folder. Save a file and the app updates.
+
+| To change | Edit |
+|---|---|
+| App name, tab names, currency, web addresses | `customise/app.json` |
+| Customers: names, balances, plans, picks and offers | `customise/customers.json` |
+| Products and prices | `customise/products.json` |
+| Offers | `customise/offers.json` |
+| Picks shown when personalisation is off | `customise/popular.json` |
+| Colours | `customise/colours.json` |
+| The What's next ideas | `customise/ideas.json` |
+| Icons, for tabs and the menu | `customise/icons.ts` |
+| Logo and product photos | `customise/images.ts`, with files in `customise/images/` |
+| Fonts | `customise/fonts.ts`, with files in `customise/fonts/` |
+| The icon on the phone's home screen | `assets/icon.png` and `assets/icon-foreground.png`, 1024 by 1024 |
+
+Some things to know:
+
+- **Keep the ids.** `food`, `style`, `perks` and `scan` are internal ids that link the files together. Change their `title` instead, which is the name people see. The same goes for product, offer and customer ids, unless you change them everywhere.
+- **Restart for the app name.** After changing `appName`, stop the app and run it again.
+- **Check your changes** with `npm test`. It says in plain words if, for example, a customer has an offer that doesn't exist, or a colour is too hard to read against its background.
+- **Add a customer** by copying a block in `customers.json` and giving it a new `id`. They appear in the menu under Demo controls.
+- **Banner pictures** for a customer's `picture` are `sun`, `school`, `baby` and `popular`. The drawings are in `src/ui/art.ts`.
+- **A few words are in the code.** The sample rows on placeholder pages are in `src/shell/menuEntries.ts`, and in the `index.tsx` of each folder in `src/miniapps/`.
+
+### Use real websites
+
+Put an `https://` address in `webAddress` for `food` or `style` in `customise/app.json`. Links to other sites open in the phone's browser. To keep another site inside the app, add its host to `allowedWebHosts`, such as `"help.example.com"`.
+
+Many websites don't allow themselves to be shown inside another web page, so a real address may stay blank in the browser version. Use a phone or emulator for those.
+
+### Keep private things private
+
+If you add real brand names, logos, fonts, internal web addresses or customer data, keep that copy off public sites, including a public fork of this repository.
+
+## The demo, in about three minutes
+
+1. Start the app. Four tiles become one, and For you greets Maya with "A week in the sun".
+2. Open **Why am I seeing this?**
+3. Add the sun cream to the list. The count at the top goes up.
+4. Open the menu. Items come from all four apps. Open the member card.
+5. Open Food, then Style. Both are websites inside the app. Add something from the Food page, and the same list grows.
+6. Open Perks and activate the sun cream offer.
+7. Open Scan and scan the sun cream. It is ticked off the list and the offer applies. Finish, and Perks shows £2.00 more.
+8. In the menu, under Demo controls, switch to Owen, then Leila. Everything on For you changes.
+9. Turn on **Make recommendations fail**. Popular picks show, with no error.
+10. Finish on **What's next**, and try One search and Store mode.
+
+**Start again** in Demo controls resets everything for the next showing.
+
+## How it is built
+
+React Native with Expo and TypeScript.
+
+| Folder | Holds |
+|---|---|
+| `customise/` | Names, people, products, colours, icons and fonts |
+| `src/shell/` | Navigation, header, tabs, menu, and the screens the menu opens |
+| `src/miniapps/` | One folder for each of the four apps, and `registry.ts`, which lists them |
+| `src/foryou/`, `src/next/` | The opening screen, and What's next |
+| `src/services/` | Mocked services. To connect a real one, change its file here |
+| `src/state/` | The rules for the list, offers, scanning and balance |
+| `src/theme/` | Sizes, spacing, colours by role, and animation timings |
+
+**To add a fifth app:** add a folder in `src/miniapps/` that exports a manifest like the others, add it to the list in `registry.ts`, and add its name and colours in `customise/`. The shell builds its tab and menu items from that.
+
+`npm run check` runs the type check, lint and tests.
+
+## What has been checked
+
+- The whole demo above, in Chrome, at phone and tablet sizes.
+- The iPhone and Android versions build without errors, but haven't been run on a device or emulator yet.
+- Still to do by hand: VoiceOver and TalkBack, text at 200%, and Android's back button in the Food and Style tabs.

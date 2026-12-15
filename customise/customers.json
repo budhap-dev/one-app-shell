@@ -1,0 +1,66 @@
+[
+  {
+    "id": "maya",
+    "firstName": "Maya",
+    "fullName": "Maya Hart",
+    "about": "Going away soon",
+    "memberNumber": "6340 0000 0000 0117",
+    "balance": 4.2,
+    "plan": "A week in the sun",
+    "picture": "sun",
+    "because": [
+      { "from": "food", "text": "Searched for sun cream twice this week" },
+      { "from": "style", "text": "Saved two pairs of swim shorts" },
+      { "from": "perks", "text": "Used a travel offer last year" }
+    ],
+    "picks": [
+      { "product": "suncream", "score": 0.94, "reason": "You searched for this twice this week" },
+      { "product": "swim", "score": 0.88, "reason": "Like the pairs you saved" },
+      { "product": "towel", "score": 0.81, "reason": "Goes with your saved swimwear" },
+      { "product": "lollies", "score": 0.67, "reason": "Popular with families going away" }
+    ],
+    "offers": ["o-suncream", "o-towel", "o-bananas"]
+  },
+  {
+    "id": "owen",
+    "firstName": "Owen",
+    "fullName": "Owen Reed",
+    "about": "Two children at school",
+    "memberNumber": "6340 0000 0000 0224",
+    "balance": 11.75,
+    "plan": "Back to school",
+    "picture": "school",
+    "because": [
+      { "from": "style", "text": "Viewed school trousers on Monday" },
+      { "from": "food", "text": "Buys lunchbox snacks every week" }
+    ],
+    "picks": [
+      { "product": "trousers", "score": 0.92, "reason": "You viewed these on Monday" },
+      { "product": "crackers", "score": 0.89, "reason": "You buy these most weeks" },
+      { "product": "polo", "score": 0.78, "reason": "Last bought a year ago" },
+      { "product": "juice", "score": 0.71, "reason": "Goes with your lunchbox shop" }
+    ],
+    "offers": ["o-crackers", "o-polo", "o-bananas"]
+  },
+  {
+    "id": "leila",
+    "firstName": "Leila",
+    "fullName": "Leila Moss",
+    "about": "New parent",
+    "memberNumber": "6340 0000 0000 0331",
+    "balance": 1.6,
+    "plan": "A new arrival",
+    "picture": "baby",
+    "because": [
+      { "from": "perks", "text": "Told us about a new baby" },
+      { "from": "food", "text": "Bought newborn nappies last week" }
+    ],
+    "picks": [
+      { "product": "nappies", "score": 0.96, "reason": "You bought these last week" },
+      { "product": "sleepsuit", "score": 0.87, "reason": "In newborn size" },
+      { "product": "wipes", "score": 0.83, "reason": "Often bought with nappies" },
+      { "product": "muslin", "score": 0.74, "reason": "Popular with new parents" }
+    ],
+    "offers": ["o-nappies", "o-sleep", "o-bananas"]
+  }
+]

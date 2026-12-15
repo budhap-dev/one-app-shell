@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phone preview</title>
+  <style>
+    * { box-sizing: border-box; margin: 0 }
+    body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 16px; background: #e9e4ee; color: #1f1726; font: 16px/1.4 system-ui, sans-serif }
+    nav { display: flex; gap: 8px }
+    button { min-height: 44px; padding: 0 20px; border-radius: 22px; border: 1.5px solid #8a8094; background: #fff; color: inherit; font: inherit; cursor: pointer }
+    button[aria-pressed=true] { background: #1f1726; border-color: #1f1726; color: #fff }
+    button:focus-visible { outline: 3px solid #0a74c4; outline-offset: 2px }
+    iframe { width: var(--w); height: min(var(--h), calc(100vh - 92px)); max-width: 100%; border: 10px solid #1f1726; border-radius: 40px; background: #fff; box-shadow: 0 16px 50px rgb(31 23 38 / .3) }
+  </style>
+</head>
+<body>
+  <nav aria-label="Preview size">
+    <button data-w="410" data-h="864" aria-pressed="true">Phone</button>
+    <button data-w="840" data-h="1100" aria-pressed="false">Tablet</button>
+    <button data-w="1200" data-h="820" aria-pressed="false">Tablet, sideways</button>
+  </nav>
+  <iframe src="/" title="The app" style="--w:410px;--h:864px"></iframe>
+  <script>
+    const frame = document.querySelector('iframe');
+    const buttons = [...document.querySelectorAll('button')];
+    buttons.forEach((button) => button.addEventListener('click', () => {
+      frame.style.setProperty('--w', button.dataset.w + 'px');
+      frame.style.setProperty('--h', button.dataset.h + 'px');
+      buttons.forEach((b) => b.setAttribute('aria-pressed', b === button));
+    }));
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "o-suncream": { "product": "suncream", "back": 2, "title": "back on sun cream" },
+  "o-towel": { "product": "towel", "back": 3, "title": "back on a beach towel" },
+  "o-crackers": { "product": "crackers", "back": 0.6, "title": "back on cheese crackers" },
+  "o-polo": { "product": "polo", "back": 2, "title": "back on polo shirts" },
+  "o-nappies": { "product": "nappies", "back": 1.5, "title": "back on nappies" },
+  "o-sleep": { "product": "sleepsuit", "back": 3, "title": "back on sleepsuits" },
+  "o-bananas": { "product": "bananas", "back": 0.3, "title": "back on bananas" }
+}

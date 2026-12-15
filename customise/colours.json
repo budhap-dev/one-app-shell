@@ -1,0 +1,10 @@
+{
+  "brand": { "main": "#2b1238", "on": "#ffffff" },
+  "highlight": { "main": "#ffd43b", "on": "#2b1238" },
+  "tabs": {
+    "food": { "main": "#ff5a1f", "on": "#2b1238" },
+    "style": { "main": "#d1106c", "on": "#ffffff" },
+    "perks": { "main": "#7b3fe4", "on": "#ffffff" },
+    "scan": { "main": "#0a74c4", "on": "#ffffff" }
+  }
+}

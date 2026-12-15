@@ -1,0 +1,12 @@
+{
+  "appName": "Pellow",
+  "description": "One shopping app that joins up four services",
+  "currency": "£",
+  "tabs": {
+    "food": { "title": "Food", "webAddress": "", "pageHeading": "Fresh this week" },
+    "style": { "title": "Style", "webAddress": "", "pageHeading": "New in" },
+    "perks": { "title": "Perks" },
+    "scan": { "title": "Scan" }
+  },
+  "allowedWebHosts": []
+}
