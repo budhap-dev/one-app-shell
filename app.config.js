@@ -3,7 +3,8 @@ const { appName, description } = require('./customise/app.json');
 const { brand } = require('./customise/colours.json');
 
 const slug = appName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'one-app';
-const id = `com.example.${slug.replace(/-/g, '')}`;
+// Ids can't start with a number, so a name such as "4 Shops" becomes app4shops.
+const id = `com.example.${slug.replace(/-/g, '').replace(/^(?=\d)/, 'app')}`;
 
 module.exports = {
   expo: {
@@ -21,6 +22,6 @@ module.exports = {
       adaptiveIcon: { backgroundColor: brand.main, foregroundImage: './assets/icon-foreground.png' },
     },
     web: { favicon: './assets/favicon.png', output: 'single' },
-    plugins: ['expo-font'],
+    plugins: ['expo-font', 'expo-system-ui'],
   },
 };

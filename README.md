@@ -24,7 +24,20 @@ You need [Node](https://nodejs.org) 22.13 or newer. No phone or emulator is need
 
 **On a real phone:** install Expo Go from the app store, run `npm start`, and scan the code. The phone and computer must be on the same network. Work networks often block this, so use the browser if it doesn't connect.
 
-**On an emulator:** run `npm run android`, or `npm run ios` on a Mac with Xcode.
+**On a simulator or emulator:**
+
+| | iPhone or iPad | Android |
+|---|---|---|
+| You need | A Mac with Xcode 16.1 or newer, opened once to finish its set-up | Android Studio, with a virtual device made in its Device Manager |
+| First | Open the Simulator app | Start the virtual device |
+| Then run | `npm run ios` | `npm run android` |
+
+The first run installs a viewer app, Expo Go, on the simulator or emulator. If your network blocks that download, build the app itself instead. This takes longer the first time, and also gives you the real app icon and name:
+
+- iPhone: `npx expo run:ios`. This also needs [CocoaPods](https://cocoapods.org).
+- Android: `npx expo run:android`. If it can't find the Android SDK, set `ANDROID_HOME` to the SDK location shown in Android Studio's settings. On a Mac that is usually `~/Library/Android/sdk`.
+
+These create `ios/` and `android/` folders, which you can open in Xcode and Android Studio. After changing the app name or icon, run `npx expo prebuild --clean` to make them again.
 
 **On a work computer:**
 
@@ -104,5 +117,5 @@ React Native with Expo and TypeScript.
 ## What has been checked
 
 - The whole demo above, in Chrome, at phone and tablet sizes.
-- The iPhone and Android versions build without errors, but haven't been run on a device or emulator yet.
+- The iPhone and Android code compiles and the native projects generate, but the app hasn't been run on a device, simulator or emulator yet.
 - Still to do by hand: VoiceOver and TalkBack, text at 200%, and Android's back button in the Food and Style tabs.
