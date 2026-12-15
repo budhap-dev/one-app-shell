@@ -4,7 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { customers } from '../config';
 import { signIn } from '../services/session';
 import { useStore } from '../state/store';
-import { color, readingWidth, space } from '../theme/tokens';
+import { useTheme } from '../theme/theme';
+import { readingWidth, space } from '../theme/tokens';
 import { AppTile } from '../ui/AppIcon';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
@@ -15,15 +16,16 @@ import { useApps } from './AppsContext';
 
 /** The only sign-in. Every tab uses the session it creates. */
 export function SignInScreen() {
+  const theme = useTheme();
   const { dispatch } = useStore();
   const { top, bottom } = useSafeAreaInsets();
   const apps = useApps();
   const [busy, setBusy] = useState(false);
   const names = apps.map((app) => app.title);
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: color.brand }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: space.l, paddingTop: top + space.xl, paddingBottom: bottom + space.xl }}>
+    <ScrollView style={{ flex: 1, backgroundColor: theme.brand }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: space.l, paddingTop: top + space.xl, paddingBottom: bottom + space.xl }}>
       <View style={{ width: '100%', maxWidth: readingWidth, alignSelf: 'center', gap: space.xl }}>
-        <View style={{ alignSelf: 'center' }}><Logo tint={color.onBrand} /></View>
+        <View style={{ alignSelf: 'center' }}><Logo tint={theme.onBrand} /></View>
         <Card style={{ padding: space.xl, gap: space.l }}>
           <View style={{ flexDirection: 'row', gap: space.s }}>
             {apps.map((app) => <AppTile key={app.id} id={app.id} icon={app.icon} size={44} />)}

@@ -12,22 +12,25 @@ import { Launch } from './shell/Launch';
 import { Shell } from './shell/Shell';
 import { SignInScreen } from './shell/SignInScreen';
 import { StoreProvider, useStore } from './state/store';
-import { color } from './theme/tokens';
+import { ThemeProvider, useTheme } from './theme/theme';
 import { LiveRegion } from './ui/announce';
 
 export default function App({ apps = miniApps }: { apps?: MiniApp[] }) {
+  const theme = useTheme();
   // If a font fails to load, carry on with the phone's own font.
   const [loaded, error] = useFonts({ ...MaterialCommunityIcons.font, ...fontFiles });
-  if (!loaded && !error) return <View style={{ flex: 1, backgroundColor: color.brand }} />;
+  if (!loaded && !error) return <View style={{ flex: 1, backgroundColor: theme.brand }} />;
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <AppsContext.Provider value={apps}>
           <StoreProvider>
-            <StatusBar style="light" />
-            <SignedIn />
-            <Launch />
-            <LiveRegion />
+            <ThemeProvider>
+              <StatusBar style="light" />
+              <SignedIn />
+              <Launch />
+              <LiveRegion />
+            </ThemeProvider>
           </StoreProvider>
         </AppsContext.Provider>
       </SafeAreaProvider>

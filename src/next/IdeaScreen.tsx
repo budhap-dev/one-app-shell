@@ -4,7 +4,8 @@ import { View } from 'react-native';
 import { ideas } from '../config';
 import { goHome, type StackParams } from '../shell/navigate';
 import { useStore } from '../state/store';
-import { color, space } from '../theme/tokens';
+import { useTheme } from '../theme/theme';
+import { space } from '../theme/tokens';
 import { AppIcon } from '../ui/AppIcon';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
@@ -15,13 +16,14 @@ import { Tag } from '../ui/Tag';
 import { Text } from '../ui/Text';
 
 export function IdeaScreen({ route }: { route: RouteProp<StackParams, 'Idea'> }) {
+  const theme = useTheme();
   const idea = ideas.find(({ id }) => id === route.params.id);
   if (!idea) return null;
   return (
     <DetailScreen title={idea.title}>
       <Card>
         <Tag text="Concept" />
-        <AppIcon name={idea.icon} size={48} tint={color.brand} />
+        <AppIcon name={idea.icon} size={48} tint={theme.brand} />
         <Text strong>{idea.problem}</Text>
         <Text>{idea.detail}</Text>
       </Card>
@@ -29,8 +31,8 @@ export function IdeaScreen({ route }: { route: RouteProp<StackParams, 'Idea'> })
         <Card>
           {idea.steps.map((step, i) => (
             <View key={step} style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-              <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: color.highlight, alignItems: 'center', justifyContent: 'center' }}>
-                <Text strong tint={color.onHighlight} allowFontScaling={false}>{i + 1}</Text>
+              <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: theme.highlight, alignItems: 'center', justifyContent: 'center' }}>
+                <Text strong tint={theme.onHighlight} allowFontScaling={false}>{i + 1}</Text>
               </View>
               <Text style={{ flex: 1 }}>{step}</Text>
             </View>

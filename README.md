@@ -8,6 +8,8 @@ Everything is made up: the names, customers, prices and offers. There is no sign
 
 ![For you on a tablet](docs/screenshots/tablet.png)
 
+![Spring, Carnival, Diwali, Halloween and Christmas themes](docs/screenshots/themes.png)
+
 ## Run it
 
 You need [Node](https://nodejs.org) 22.13 or newer. No phone or emulator is needed to run it in a browser.
@@ -56,7 +58,8 @@ Everything you are likely to change is in the [customise](customise) folder. Sav
 | Offers | `customise/offers.json` |
 | Store name, aisles, stock, and what goes with what | `customise/in-store.json` |
 | Picks shown when personalisation is off | `customise/popular.json` |
-| Colours | `customise/colours.json` |
+| Colours, for the Everyday theme and the tabs | `customise/colours.json` |
+| The other themes | `customise/themes.json` |
 | The What's next ideas | `customise/ideas.json` |
 | Icons, for tabs and the menu | `customise/icons.ts` |
 | Logo and product photos | `customise/images.ts`, with files in `customise/images/` |
@@ -69,6 +72,8 @@ Some things to know:
 - **Restart for the app name.** After changing `appName`, stop the app and run it again.
 - **Check your changes** with `npm test`. It says in plain words if, for example, a customer has an offer that doesn't exist, or a colour is too hard to read against its background.
 - **Add a customer** by copying a block in `customers.json` and giving it a new `id`. They appear on the sign-in screen, and in the menu under Demo controls.
+- **Choose the starting theme** with `theme` in `app.json`, using an id from `themes.json`, or `everyday`.
+- **Add a theme** by copying a line in `themes.json` and giving it a new `id`. Its `icon` is a name from `icons.ts`. Use a dark `brand` colour and a bright `highlight`. `npm test` says if they are hard to read.
 - **Banner pictures** for a customer's `picture` are `sun`, `school`, `baby` and `popular`. The drawings are in `src/ui/art.ts`.
 - **A few words are in the code.** The sample rows on placeholder pages are in `src/shell/menuEntries.ts`, and in the `index.tsx` of each folder in `src/miniapps/`.
 
@@ -82,7 +87,7 @@ Many websites don't allow themselves to be shown inside another web page, so a r
 
 If you add real brand names, logos, fonts, internal web addresses or customer data, keep that copy off public sites, including a public fork of this repository.
 
-## The demo, in about four minutes
+## The demo, in about five minutes
 
 1. Start the app. Four tiles become one. Tap **Continue as Maya**: one sign-in for all four apps. For you greets Maya with "A week in the sun".
 2. Open **Why am I seeing this?**
@@ -95,9 +100,10 @@ If you add real brand names, logos, fonts, internal web addresses or customer da
 9. Go back and finish the scan. Perks shows £2.00 more.
 10. In the menu, under Demo controls, switch to Owen, then Leila. Everything on For you changes.
 11. Turn on **Make recommendations fail**. Popular picks show, with no error.
-12. Finish on **What's next**, and try One search and Store mode.
+12. In the menu, open **Theme** and pick one that suits the time of year, such as Christmas or Bonfire Night. The whole app changes.
+13. Finish on **What's next**, and try One search and Store mode.
 
-**Start again** in Demo controls resets everything, and goes back to the sign-in screen, for the next showing.
+**Start again** in Demo controls resets everything except the theme, and goes back to the sign-in screen, for the next showing.
 
 ## How it is built
 

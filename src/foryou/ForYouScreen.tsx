@@ -8,7 +8,8 @@ import { goTo, goToTab } from '../shell/navigate';
 import { useStore } from '../state/store';
 import { useLayout } from '../theme/layout';
 import { rise } from '../theme/motion';
-import { appColour, color, radius, space, touch } from '../theme/tokens';
+import { useTheme } from '../theme/theme';
+import { appColour, radius, space, touch } from '../theme/tokens';
 import { AddToList } from '../ui/AddToList';
 import { announce } from '../ui/announce';
 import { AppIcon } from '../ui/AppIcon';
@@ -18,6 +19,7 @@ import { Button, IconButton } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { tap } from '../ui/haptics';
 import { ProductPicture } from '../ui/ProductPicture';
+import { Scatter } from '../ui/Scatter';
 import { Page } from '../ui/Screen';
 import { Sheet } from '../ui/Sheet';
 import { Skeleton } from '../ui/Skeleton';
@@ -43,6 +45,7 @@ export function ForYouScreen() {
   return (
     <Page>
       {state.storeMode && <InStore />}
+      <ThemeBanner />
       <View>
         <Text muted>Hello {customer.firstName}</Text>
         <Text heading size="title">{recommendations?.plan ?? 'Finding your picks'}</Text>
@@ -151,15 +154,34 @@ function PerksCard() {
   );
 }
 
+/** The theme's own greeting. Everyday has none. */
+function ThemeBanner() {
+  const theme = useTheme();
+  if (!theme.line) return null;
+  return (
+    <View style={{ backgroundColor: theme.brand, borderRadius: radius.l, overflow: 'hidden', padding: space.l, flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+      <Scatter icon={theme.icon} tint={theme.highlight} />
+      <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: theme.highlight, alignItems: 'center', justifyContent: 'center' }}>
+        <AppIcon name={theme.icon} size={28} tint={theme.onHighlight} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text strong size="heading" tint={theme.onBrand}>{theme.name}</Text>
+        <Text tint={theme.onBrand}>{theme.line}</Text>
+      </View>
+    </View>
+  );
+}
+
 /** Store mode, from What's next: the things a customer needs in the aisle, first. */
 function InStore() {
+  const theme = useTheme();
   const { state, dispatch } = useStore();
   const left = state.list.filter((item) => !item.done).length;
   return (
-    <Card style={{ backgroundColor: color.highlight }}>
+    <Card style={{ backgroundColor: theme.highlight }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
-        <AppIcon name="store" tint={color.onHighlight} />
-        <Text heading size="heading" tint={color.onHighlight} style={{ flex: 1 }}>You’re in store</Text>
+        <AppIcon name="store" tint={theme.onHighlight} />
+        <Text heading size="heading" tint={theme.onHighlight} style={{ flex: 1 }}>You’re in store</Text>
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
         <Button label={tabTitle('scan')} icon="scan" onPress={() => goToTab('scan')} />

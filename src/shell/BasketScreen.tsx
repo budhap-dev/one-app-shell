@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { money, products, tabs, tabTitle } from '../config';
 import { basketFor, countOf, trolleyTotal } from '../state/logic';
 import { useStore } from '../state/store';
+import { useTheme } from '../theme/theme';
 import { color, space } from '../theme/tokens';
 import { announce } from '../ui/announce';
 import { AppIcon, AppTile } from '../ui/AppIcon';
@@ -18,6 +19,7 @@ const items = (count: number) => `${count} ${count === 1 ? 'item' : 'items'}`;
 
 /** Everything the customer is buying, on one screen. Each shop still takes its own order. */
 export function BasketScreen() {
+  const theme = useTheme();
   const { state } = useStore();
   const shops = useApps().filter((app) => countOf(basketFor(state, app.id)) || state.ordered[app.id]);
   const open = shops.filter((app) => countOf(basketFor(state, app.id)));
@@ -33,7 +35,7 @@ export function BasketScreen() {
       {shops.map((app) => <ShopBasket key={app.id} id={app.id} />)}
       {!shops.length && (
         <Card style={{ alignItems: 'center', paddingVertical: space.xxl }}>
-          <AppIcon name="basket" size={48} tint={color.brand} />
+          <AppIcon name="basket" size={48} tint={theme.brand} />
           <Text heading size="heading">Your basket is empty</Text>
           <Text muted style={{ textAlign: 'center' }}>Add things from For you, or move your shopping list here.</Text>
         </Card>

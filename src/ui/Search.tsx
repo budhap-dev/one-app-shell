@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { money, tabTitle } from '../config';
 import { searchAll } from '../services/search';
+import { useTheme } from '../theme/theme';
 import { color, radius, space, touch, type } from '../theme/tokens';
 import { AddToList } from './AddToList';
 import { AppIcon } from './AppIcon';
@@ -10,9 +11,10 @@ import { ProductPicture } from './ProductPicture';
 import { Text } from './Text';
 
 export function SearchBox({ label, value, onChange }: { label: string; value: string; onChange: (text: string) => void }) {
+  const theme = useTheme();
   const [focused, setFocused] = useState(false);
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, backgroundColor: color.surface, borderWidth: 2, borderColor: focused ? color.brand : color.border, borderRadius: radius.pill, paddingHorizontal: space.l }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, backgroundColor: color.surface, borderWidth: 2, borderColor: focused ? theme.brand : color.border, borderRadius: radius.pill, paddingHorizontal: space.l }}>
       <AppIcon name="search" tint={color.textMuted} />
       <TextInput
         accessibilityLabel={label}

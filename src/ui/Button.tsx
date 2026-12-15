@@ -1,6 +1,7 @@
 import type { ReactNode, Ref } from 'react';
 import { Pressable, type HostInstance, type PressableProps } from 'react-native';
 import type { IconName } from '../../customise/icons';
+import { useTheme } from '../theme/theme';
 import { color, radius, space, touch, type Pair } from '../theme/tokens';
 import { AppIcon } from './AppIcon';
 import { Text } from './Text';
@@ -16,7 +17,8 @@ type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
 };
 
 export function Button({ label, say, icon, kind = 'main', pair, wide, disabled, ...rest }: ButtonProps) {
-  const fill = pair ?? { main: color.action, on: color.onAction };
+  const theme = useTheme();
+  const fill = pair ?? { main: theme.action, on: theme.onAction };
   const text = kind === 'main' ? fill.on : color.text;
   return (
     <Pressable

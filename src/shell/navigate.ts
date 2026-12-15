@@ -6,6 +6,7 @@ type ScreenParams = {
   Basket: undefined;
   MemberCard: undefined;
   Privacy: undefined;
+  Theme: undefined;
   Next: undefined;
   Idea: { id: string };
   Placeholder: { id: string };

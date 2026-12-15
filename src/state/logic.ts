@@ -1,5 +1,6 @@
 // The rules of the demo, with no screens in them.
 import { customerById, customers, offers, popular, products, type Offer } from '../config';
+import { firstTheme } from '../theme/themes';
 
 export type ListItem = { product: string; done: boolean };
 type Shop = { activeOffers: string[]; trolley: Record<string, number> };
@@ -7,6 +8,8 @@ export type Receipt = { total: number; earned: number; items: number };
 export type State = {
   /** The one sign-in that every tab shares. Empty until the customer signs in. */
   session?: string;
+  /** Kept through signing out and starting again, because it belongs to the phone. */
+  theme: string;
   customerId: string;
   balance: number;
   list: ListItem[];
@@ -43,6 +46,7 @@ export type Action =
   | { type: 'not-now'; product: string }
   | { type: 'sign-in'; id: string; session: string }
   | { type: 'set'; key: 'personal' | 'storeMode' | 'failWeb' | 'failPicks'; on: boolean }
+  | { type: 'theme'; id: string }
   | { type: 'start-again' };
 
 const journey = (id: string) => ({
@@ -60,6 +64,7 @@ const journey = (id: string) => ({
 
 export const start = (): State => ({
   ...journey(customers[0].id),
+  theme: firstTheme.id,
   personal: true,
   storeMode: false,
   failWeb: false,
@@ -155,6 +160,8 @@ export function reducer(state: State, action: Action): State {
     case 'set':
       return { ...state, [action.key]: action.on };
     case 'start-again':
-      return { ...start(), run: state.run + 1 };
+      return { ...start(), theme: state.theme, run: state.run + 1 };
+    case 'theme':
+      return { ...state, theme: action.id };
   }
 }

@@ -5,6 +5,7 @@ import Animated, { FadeOut } from 'react-native-reanimated';
 import { customerById, products, tabs, tabTitle } from '../../config';
 import { useStore } from '../../state/store';
 import { steady } from '../../theme/motion';
+import { useTheme } from '../../theme/theme';
 import { appColour, appTint, color, space } from '../../theme/tokens';
 import { announce } from '../../ui/announce';
 import { AppIcon } from '../../ui/AppIcon';
@@ -29,6 +30,7 @@ export function WebMiniApp({ id }: { id: string }) {
 }
 
 function WebTab({ id }: { id: string }) {
+  const theme = useTheme();
   const { state, dispatch } = useStore();
   const title = tabTitle(id);
   const home = fromEnvironment[id] || tabs[id]?.webAddress || '';
@@ -37,7 +39,7 @@ function WebTab({ id }: { id: string }) {
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [progress, setProgress] = useState(1);
-  const html = useMemo(() => (home ? '' : shopPage(id, state.customerId)), [home, id, state.customerId]);
+  const html = useMemo(() => (home ? '' : shopPage(id, state.customerId, theme)), [home, id, state.customerId, theme]);
   const { firstName } = customerById(state.customerId);
 
   const onMessage = useCallback((raw: string, from: string) => {
@@ -65,7 +67,7 @@ function WebTab({ id }: { id: string }) {
   if (failed || state.failWeb) {
     return (
       <View style={{ flex: 1, backgroundColor: color.page, alignItems: 'center', justifyContent: 'center', padding: space.xl, gap: space.l }}>
-        <AppIcon name="warning" size={64} tint={color.brand} />
+        <AppIcon name="warning" size={64} tint={theme.brand} />
         <Text heading size="heading" style={{ textAlign: 'center' }}>{title} isn’t loading right now</Text>
         <Text muted style={{ textAlign: 'center', maxWidth: 360 }}>Check your connection, then try again. The rest of the app still works.</Text>
         <View>

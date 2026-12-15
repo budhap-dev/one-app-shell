@@ -5,6 +5,7 @@ import { customerById, customers } from '../config';
 import { signIn } from '../services/session';
 import { useStore } from '../state/store';
 import { slideIn } from '../theme/motion';
+import { useTheme } from '../theme/theme';
 import { color, radius, space, touch } from '../theme/tokens';
 import { AppIcon } from '../ui/AppIcon';
 import { Button, IconButton } from '../ui/Button';
@@ -25,15 +26,16 @@ function follow({ id, to }: MenuEntry) {
 
 /** `opened` goes up each time the menu opens, so the items follow each other in again. */
 export function Menu({ opened = 0 }: { opened?: number }) {
+  const theme = useTheme();
   const { top, bottom } = useSafeAreaInsets();
   const { state, dispatch } = useStore();
   const groups = groupedMenu(useApps());
   let index = 1;
   return (
     <View accessibilityViewIsModal style={{ flex: 1, backgroundColor: color.surface }}>
-      <View style={{ backgroundColor: color.brand, paddingTop: top + space.s, paddingBottom: space.s, paddingLeft: space.l, paddingRight: space.s, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Logo tint={color.onBrand} />
-        <IconButton icon="close" say="Close menu" tint={color.onBrand} onPress={closeMenu} />
+      <View style={{ backgroundColor: theme.brand, paddingTop: top + space.s, paddingBottom: space.s, paddingLeft: space.l, paddingRight: space.s, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Logo tint={theme.onBrand} />
+        <IconButton icon="close" say="Close menu" tint={theme.onBrand} onPress={closeMenu} />
       </View>
       <ScrollView contentContainerStyle={{ padding: space.m, paddingBottom: bottom + space.xl, gap: space.l }}>
         <Animated.View key={`top-${opened}`} entering={slideIn(0)}>
@@ -57,6 +59,7 @@ export function Menu({ opened = 0 }: { opened?: number }) {
 }
 
 function Row({ icon, label, caption, onPress }: { icon: IconName; label: string; caption: string; onPress: () => void }) {
+  const theme = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -64,7 +67,7 @@ function Row({ icon, label, caption, onPress }: { icon: IconName; label: string;
       onPress={onPress}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.l, minHeight: touch + 8, paddingHorizontal: space.s, borderRadius: radius.m, backgroundColor: pressed ? color.surfaceSunken : color.clear })}
     >
-      <AppIcon name={icon} tint={color.brand} />
+      <AppIcon name={icon} tint={theme.brand} />
       <View style={{ flex: 1 }}>
         <Text strong>{label}</Text>
         <Text muted size="tiny">{caption}</Text>
@@ -74,6 +77,7 @@ function Row({ icon, label, caption, onPress }: { icon: IconName; label: string;
 }
 
 function DemoControls() {
+  const theme = useTheme();
   const { state, dispatch } = useStore();
   return (
     <View style={{ backgroundColor: color.surfaceSunken, borderRadius: radius.l, padding: space.l, gap: space.m, borderWidth: 1.5, borderStyle: 'dashed', borderColor: color.border }}>
@@ -97,8 +101,8 @@ function DemoControls() {
               }}
               style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: touch }}
             >
-              <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: chosen ? color.brand : color.border, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center' }}>
-                {chosen && <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: color.brand }} />}
+              <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: chosen ? theme.brand : color.border, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center' }}>
+                {chosen && <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: theme.brand }} />}
               </View>
               <View style={{ flex: 1 }}>
                 <Text strong>{customer.firstName}</Text>

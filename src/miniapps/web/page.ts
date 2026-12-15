@@ -1,11 +1,12 @@
 // The small shop page used when a tab has no web address, so the demo works with no network.
 import { customerById, money, products, tabs, tabTitle } from '../../config';
+import type { Theme } from '../../theme/themes';
 import { appColour, appTint, color, radius } from '../../theme/tokens';
 import { productSvg } from '../../ui/art';
 
 const safe = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-export function shopPage(id: string, customerId: string) {
+export function shopPage(id: string, customerId: string, theme: Theme) {
   const pair = appColour(id);
   const picks = customerById(customerId).picks.map((pick) => pick.product);
   const rank = (product: string) => (picks.includes(product) ? picks.indexOf(product) : picks.length);
@@ -32,7 +33,7 @@ export function shopPage(id: string, customerId: string) {
   .picture svg { width: 88px; height: 88px }
   h2 { font-size: 16px; line-height: 1.3; margin-top: 4px }
   p { color: ${color.textMuted}; font-size: 14px }
-  button { margin-top: auto; min-height: 48px; border: 0; border-radius: 24px; background: ${color.action}; color: ${color.onAction}; font: inherit; font-weight: 700; padding: 8px }
+  button { margin-top: auto; min-height: 48px; border: 0; border-radius: 24px; background: ${theme.action}; color: ${theme.onAction}; font: inherit; font-weight: 700; padding: 8px }
   button:focus-visible { outline: 3px solid ${color.text}; outline-offset: 2px }
   button[aria-disabled=true] { background: ${color.successSoft}; color: ${color.success} }
 </style></head>

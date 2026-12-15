@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { money, products, tabTitle } from '../config';
 import { useStore } from '../state/store';
+import { useTheme } from '../theme/theme';
 import { color, radius, space, touch } from '../theme/tokens';
 import { announce } from '../ui/announce';
 import { AppIcon } from '../ui/AppIcon';
@@ -14,6 +15,7 @@ import { Text } from '../ui/Text';
 import { goTo } from './navigate';
 
 export function ListScreen() {
+  const theme = useTheme();
   const { state, dispatch } = useStore();
   const [text, setText] = useState('');
   const left = state.list.filter((item) => !item.done).length;
@@ -23,7 +25,7 @@ export function ListScreen() {
       <SearchResults text={text} />
       {state.list.length === 0 ? (
         <Card style={{ alignItems: 'center', paddingVertical: space.xxl }}>
-          <AppIcon name="list" size={48} tint={color.brand} />
+          <AppIcon name="list" size={48} tint={theme.brand} />
           <Text heading size="heading">Your list is empty</Text>
           <Text muted style={{ textAlign: 'center' }}>Search above, or use “Add to list” on anything you see in the app.</Text>
         </Card>

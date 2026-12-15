@@ -1,6 +1,7 @@
 import { products } from '../src/config';
 import { bundledAddress, isAllowed, readMessage } from '../src/miniapps/web/messages';
 import { shopPage } from '../src/miniapps/web/page';
+import { themes } from '../src/theme/themes';
 
 const home = 'https://shop.example.com/start';
 const productId = Object.keys(products)[0];
@@ -30,5 +31,5 @@ test('the bundled address is not trusted once a real one is set', () => {
 });
 
 test('the bundled page offers four products to add', () => {
-  expect(shopPage('food', 'maya').match(/data-id=/g)).toHaveLength(4);
+  expect(shopPage('food', 'maya', themes[0]).match(/data-id=/g)).toHaveLength(4);
 });

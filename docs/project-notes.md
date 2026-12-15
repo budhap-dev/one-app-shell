@@ -31,6 +31,8 @@ The whole demo works in a browser at phone and tablet sizes. It has not yet been
 | Store suggestions only show what that store has, one at a time, with its aisle | A suggestion is no use in store if the customer can't find it |
 | The tab bar floats, and the open tab rises out of it in a bubble | It follows a design mockup. With reduced motion on, the bubble changes tab without moving |
 | `Loader` for whole-screen waits, `Skeleton` inside a page | The skeleton keeps the layout from jumping. The loader suits waits with no layout yet |
+| A theme changes the brand colours, not the four tab colours | Customers still know which shop they are in. Components get the brand colours from `useTheme()`. Colours that never change stay in `tokens.ts` |
+| The theme stays after signing out, but not after closing the app | It belongs to the phone, not the customer. Remembering it needs a storage package, such as `@react-native-async-storage/async-storage` |
 | Light theme only | Colours are named by role in `src/theme/tokens.ts`, so a dark theme can be added later |
 
 ## Making the single sign-in real

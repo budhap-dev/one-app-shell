@@ -11,6 +11,7 @@ import { IdeaScreen } from '../next/IdeaScreen';
 import { NextScreen } from '../next/NextScreen';
 import { useLayout } from '../theme/layout';
 import { steady } from '../theme/motion';
+import { useTheme } from '../theme/theme';
 import { color } from '../theme/tokens';
 import { Hideable } from '../ui/Hideable';
 import { PlaceholderScreen } from '../ui/PlaceholderScreen';
@@ -24,17 +25,18 @@ import { menuEntries } from './menuEntries';
 import { forYou, navigation, type StackParams } from './navigate';
 import { PrivacyScreen } from './PrivacyScreen';
 import { TabBar } from './TabBar';
+import { ThemeScreen } from './ThemeScreen';
 
 const Drawer = createDrawerNavigator();
 const Stack = createNativeStackNavigator<StackParams>();
 const Tab = createBottomTabNavigator();
 
-const theme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, primary: color.brand, background: color.page, card: color.surface, text: color.text, border: color.divider } };
-
 export function Shell() {
   const { width } = useWindowDimensions();
+  const theme = useTheme();
+  const colors = { ...DefaultTheme.colors, primary: theme.brand, background: color.page, card: color.surface, text: color.text, border: color.divider };
   return (
-    <NavigationContainer ref={navigation} theme={theme} documentTitle={{ formatter: () => appName }}>
+    <NavigationContainer ref={navigation} theme={{ ...DefaultTheme, colors }} documentTitle={{ formatter: () => appName }}>
       <Drawer.Navigator
         drawerContent={() => <MenuWhenOpen />}
         screenOptions={{ headerShown: false, drawerType: 'front', overlayColor: color.scrim, drawerStyle: { width: Math.min(360, width * 0.88) } }}
@@ -58,12 +60,13 @@ function MenuWhenOpen() {
 
 /** Everything behind the menu. It shrinks a little, and screen readers skip it, while the menu is open. */
 function Main() {
+  const theme = useTheme();
   const open = useDrawerStatus() === 'open';
   const progress = useDrawerProgress();
   const still = useReducedMotion();
   const shrink = useAnimatedStyle(() => ({ transform: [{ scale: still ? 1 : interpolate(progress.get(), [0, 1], [1, 0.95]) }] }));
   return (
-    <Hideable hidden={open} style={{ backgroundColor: color.brand }}>
+    <Hideable hidden={open} style={{ backgroundColor: theme.brand }}>
       <Animated.View style={[{ flex: 1 }, shrink]}>
         <Stack.Navigator screenOptions={{ headerShown: false, animation: still ? 'fade' : 'default' }}>
           <Stack.Screen name="Tabs" component={Tabs} />
@@ -71,6 +74,7 @@ function Main() {
           <Stack.Screen name="Basket" component={BasketScreen} />
           <Stack.Screen name="MemberCard" component={MemberCardScreen} />
           <Stack.Screen name="Privacy" component={PrivacyScreen} />
+          <Stack.Screen name="Theme" component={ThemeScreen} />
           <Stack.Screen name="Next" component={NextScreen} />
           <Stack.Screen name="Idea" component={IdeaScreen} />
           <Stack.Screen name="Placeholder" component={Placeholder} />
@@ -87,13 +91,14 @@ function Placeholder({ route }: { route: RouteProp<StackParams, 'Placeholder'> }
 }
 
 function Tabs() {
+  const theme = useTheme();
   const apps = useApps();
   const { wide } = useLayout();
   const [current, setCurrent] = useState(forYou);
   return (
     <View style={{ flex: 1 }}>
       <Header />
-      <AccentStrip to={apps.find((app) => app.id === current)?.colour.main ?? color.highlight} />
+      <AccentStrip to={apps.find((app) => app.id === current)?.colour.main ?? theme.highlight} />
       <Tab.Navigator
         tabBar={(props) => <TabBar {...props} />}
         backBehavior="initialRoute"

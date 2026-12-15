@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { appName, customerById, money } from '../config';
 import { useStore } from '../state/store';
+import { useTheme } from '../theme/theme';
 import { color, radius, space } from '../theme/tokens';
 import { Logo } from '../ui/Logo';
 import { DetailScreen } from '../ui/Screen';
@@ -17,16 +18,17 @@ function Barcode({ number }: { number: string }) {
 }
 
 export function MemberCardScreen() {
+  const theme = useTheme();
   const { state } = useStore();
   const customer = customerById(state.customerId);
   return (
     <DetailScreen title="Member card">
       <View style={{ borderRadius: radius.l, overflow: 'hidden', backgroundColor: color.surface, borderWidth: 1, borderColor: color.divider }}>
-        <View style={{ backgroundColor: color.brand, padding: space.xl, gap: space.l }}>
-          <Logo tint={color.onBrand} />
+        <View style={{ backgroundColor: theme.brand, padding: space.xl, gap: space.l }}>
+          <Logo tint={theme.onBrand} />
           <View>
-            <Text strong size="title" tint={color.onBrand}>{customer.fullName}</Text>
-            <Text tint={color.onBrand}>{money(state.balance)} to spend</Text>
+            <Text strong size="title" tint={theme.onBrand}>{customer.fullName}</Text>
+            <Text tint={theme.onBrand}>{money(state.balance)} to spend</Text>
           </View>
         </View>
         <View style={{ padding: space.xl, gap: space.m, alignItems: 'center' }}>
