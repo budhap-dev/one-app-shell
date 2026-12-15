@@ -1,4 +1,4 @@
-// Colours, sizes and spacing, named by what they are for. Brand colours come from customise/colours.json.
+// Colours, sizes and spacing, named by what they are for. Brand colours change with the theme, so they are in themes.ts.
 import colours from '../../customise/colours.json';
 import { mix } from './contrast';
 
@@ -7,12 +7,6 @@ export type Pair = { main: string; on: string };
 const white = '#ffffff';
 
 export const color = {
-  brand: colours.brand.main,
-  onBrand: colours.brand.on,
-  highlight: colours.highlight.main,
-  onHighlight: colours.highlight.on,
-  action: colours.brand.main,
-  onAction: colours.brand.on,
   page: '#f6f4f8',
   surface: white,
   surfaceSunken: '#ece8f0',
@@ -52,15 +46,12 @@ export const readingWidth = 680;
 
 /** Every pair used for text (4.5 to 1) or for control edges and icons (3 to 1). Checked by the tests. */
 export const contrastPairs: { name: string; front: string; back: string; min: number }[] = [
-  { name: 'brand text', front: color.onBrand, back: color.brand, min: 4.5 },
-  { name: 'highlight text', front: color.onHighlight, back: color.highlight, min: 4.5 },
   { name: 'text on page', front: color.text, back: color.page, min: 4.5 },
   { name: 'text on surface', front: color.text, back: color.surface, min: 4.5 },
   { name: 'text on sunken surface', front: color.text, back: color.surfaceSunken, min: 4.5 },
   { name: 'muted text on page', front: color.textMuted, back: color.page, min: 4.5 },
   { name: 'muted text on surface', front: color.textMuted, back: color.surface, min: 4.5 },
   { name: 'muted text on sunken surface', front: color.textMuted, back: color.surfaceSunken, min: 4.5 },
-  { name: 'brand colour as text', front: color.brand, back: color.surface, min: 4.5 },
   { name: 'success text', front: color.success, back: color.successSoft, min: 4.5 },
   { name: 'success text on surface', front: color.success, back: color.surface, min: 4.5 },
   { name: 'viewfinder text', front: color.onViewfinder, back: color.viewfinder, min: 4.5 },

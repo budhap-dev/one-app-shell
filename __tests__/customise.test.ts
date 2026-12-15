@@ -1,8 +1,10 @@
 // Checks the files in customise/, so a typing mistake there gives a clear message.
+import app from '../customise/app.json';
 import colours from '../customise/colours.json';
 import { customers, ideas, inStore, offers, popular, products, tabs } from '../src/config';
 import { contrast } from '../src/theme/contrast';
-import { contrastPairs } from '../src/theme/tokens';
+import { themes } from '../src/theme/themes';
+import { color, contrastPairs } from '../src/theme/tokens';
 import { icons } from '../customise/icons';
 
 const problems: string[] = [];
@@ -45,6 +47,20 @@ test('ids are not used twice, and ideas use known icons', () => {
 test('colours are written as six digits, such as #2b1238', () => {
   const pairs = { brand: colours.brand, highlight: colours.highlight, ...colours.tabs };
   Object.entries(pairs).forEach(([name, pair]) => [pair.main, pair.on].forEach((c) => need(/^#[0-9a-f]{6}$/i.test(c), `colours.json: ${name} has "${c}"`)));
+  expect(problems).toEqual([]);
+});
+
+test('every theme has its own id and a known icon, and the app starts with a real one', () => {
+  expect(new Set(themes.map((t) => t.id)).size).toBe(themes.length);
+  themes.forEach((t) => need(t.icon in icons, `themes.json: the icon "${t.icon}" is not in icons.ts`));
+  need(themes.some((t) => t.id === app.theme), `app.json: the theme "${app.theme}" is not in themes.json`);
+  themes.forEach((t) => [t.brand, t.onBrand, t.highlight, t.onHighlight].forEach((c) => need(/^#[0-9a-f]{6}$/i.test(c), `themes.json: ${t.id} has "${c}"`)));
+  expect(problems).toEqual([]);
+});
+
+test.each(themes)('the $name theme is easy to read', (t) => {
+  [[t.onBrand, t.brand, 4.5], [t.onHighlight, t.highlight, 4.5], [t.brand, color.page, 4.5], [t.highlight, t.brand, 3], [t.highlight, color.viewfinder, 3]].forEach(([front, back, min]) =>
+    need(contrast(String(front), String(back)) >= Number(min), `themes.json: in ${t.id}, ${front} on ${back} is too hard to read`));
   expect(problems).toEqual([]);
 });
 

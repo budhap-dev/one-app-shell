@@ -41,6 +41,24 @@ export const icons = define({
   privacy: 'shield-account-outline',
   help: 'help-circle-outline',
   ideas: 'lightbulb-on-outline',
+  theme: 'palette-outline',
+
+  // Themes
+  spring: 'flower-tulip',
+  summer: 'weather-sunny',
+  autumn: 'leaf-maple',
+  winter: 'snowflake',
+  easter: 'egg-easter',
+  eid: 'moon-waning-crescent',
+  carnival: 'party-popper',
+  diwali: 'candle',
+  halloween: 'pumpkin',
+  bonfire: 'firework',
+  christmas: 'pine-tree',
+  sale: 'sale',
+  deal: 'tag',
+  mealDeal: 'food-apple',
+  sticker: 'label-percent',
 
   // Actions and states
   add: 'plus',

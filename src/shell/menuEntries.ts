@@ -9,6 +9,7 @@ const shellItems: MenuEntry[] = [
   { id: 'basket', group: 'Shopping', label: 'Your basket', icon: 'basket', from: 'every shop', to: { kind: 'screen', name: 'Basket' } },
   { id: 'stores', group: 'In store', label: 'Find a store', icon: 'store', from: appName, to: { kind: 'placeholder', about: 'One store finder for everything: opening times, departments and what is in stock.', samples: ['High Street, open until 8 pm', 'Riverside, open until 10 pm', 'Station Road, open until 11 pm'] } },
   { id: 'notifications', group: 'Account', label: 'Notifications', icon: 'bell', from: 'all apps', to: { kind: 'placeholder', about: 'Customers will choose once what they hear about, instead of in four separate apps.', samples: ['Your order is on its way', 'An offer ends tomorrow'] } },
+  { id: 'theme', group: 'Account', label: 'Theme', icon: 'theme', from: appName, to: { kind: 'screen', name: 'Theme' } },
   { id: 'privacy', group: 'Account', label: 'Privacy and personalisation', icon: 'privacy', from: appName, to: { kind: 'screen', name: 'Privacy' } },
   { id: 'help', group: 'Account', label: 'Help', icon: 'help', from: 'all apps', to: { kind: 'placeholder', about: 'One place to get help with any order, offer or shop.', samples: ['Where is my order?', 'Return an item', 'Talk to us'] } },
   { id: 'next', group: 'More', label: 'What’s next', icon: 'ideas', from: appName, to: { kind: 'screen', name: 'Next' } },

@@ -4,7 +4,8 @@ import Animated, { Easing, FadeIn, FadeOut, useAnimatedStyle, useReducedMotion, 
 import { logo } from '../../customise/images';
 import { appName } from '../config';
 import { launchMs, quick } from '../theme/motion';
-import { color, space } from '../theme/tokens';
+import { useTheme } from '../theme/theme';
+import { space } from '../theme/tokens';
 import { AppTile } from '../ui/AppIcon';
 import { Logo } from '../ui/Logo';
 import { Text } from '../ui/Text';
@@ -14,6 +15,7 @@ const size = 72;
 
 /** Four product tiles slide together into one. Plays once per launch, and a tap skips it. */
 export function Launch() {
+  const theme = useTheme();
   const still = useReducedMotion();
   const [done, setDone] = useState(still);
   const part = useSharedValue(0);
@@ -28,7 +30,7 @@ export function Launch() {
 
   if (done) return null;
   return (
-    <Animated.View exiting={FadeOut.duration(quick.duration)} style={{ position: 'absolute', inset: 0, backgroundColor: color.brand }}>
+    <Animated.View exiting={FadeOut.duration(quick.duration)} style={{ position: 'absolute', inset: 0, backgroundColor: theme.brand }}>
       <Pressable accessibilityRole="button" accessibilityLabel="Skip the opening animation" onPress={() => setDone(true)} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xl }}>
         <View style={{ width: size * 2 + 8, height: size * 2 + 8 }}>
           {apps.map((app, i) => (
@@ -38,7 +40,7 @@ export function Launch() {
           ))}
         </View>
         <Animated.View entering={FadeIn.delay(700).duration(250)}>
-          {logo ? <Logo tint={color.onBrand} /> : <Text strong size="title" tint={color.onBrand}>{appName}</Text>}
+          {logo ? <Logo tint={theme.onBrand} /> : <Text strong size="title" tint={theme.onBrand}>{appName}</Text>}
         </Animated.View>
       </Pressable>
     </Animated.View>

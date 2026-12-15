@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { MiniApp } from '../miniapps/types';
 import { useLayout } from '../theme/layout';
 import { spring } from '../theme/motion';
+import { useTheme } from '../theme/theme';
 import { color, radius, space } from '../theme/tokens';
 import { AppIcon } from '../ui/AppIcon';
 import { Text } from '../ui/Text';
@@ -14,7 +15,6 @@ import { forYou } from './navigate';
 
 type TabItem = Pick<MiniApp, 'id' | 'title' | 'icon' | 'colour'>;
 
-const home: TabItem = { id: forYou, title: 'For you', icon: 'home', colour: { main: color.highlight, on: color.onHighlight } };
 /** The icon, gap and one line of text, with no padding. */
 const tabContent = 52;
 const barHeight = 68;
@@ -24,6 +24,8 @@ const pressedLift = 1.15;
 
 /** For you, then the mini apps. A floating bar along the bottom, or down the left side on wider windows. */
 export function TabBar({ state, navigation }: BottomTabBarProps) {
+  const theme = useTheme();
+  const home: TabItem = { id: forYou, title: 'For you', icon: 'home', colour: { main: theme.highlight, on: theme.onHighlight } };
   const tabs = [home, ...useApps()];
   const { wide, height } = useLayout();
   const { top, bottom, left } = useSafeAreaInsets();

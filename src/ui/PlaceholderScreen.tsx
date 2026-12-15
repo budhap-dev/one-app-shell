@@ -1,5 +1,6 @@
 import type { IconName } from '../../customise/icons';
-import { color, space } from '../theme/tokens';
+import { useTheme } from '../theme/theme';
+import { space } from '../theme/tokens';
 import { AppIcon } from './AppIcon';
 import { Card } from './Card';
 import { DetailScreen } from './Screen';
@@ -7,10 +8,11 @@ import { Tag } from './Tag';
 import { Text } from './Text';
 
 export function PlaceholderScreen({ title, icon, about, from, samples }: { title: string; icon: IconName; about: string; from: string; samples: string[] }) {
+  const theme = useTheme();
   return (
     <DetailScreen title={title}>
       <Card style={{ alignItems: 'center', paddingVertical: space.xxl }}>
-        <AppIcon name={icon} size={56} tint={color.brand} />
+        <AppIcon name={icon} size={56} tint={theme.brand} />
         <Text style={{ textAlign: 'center', maxWidth: 420 }}>{about}</Text>
         <Text muted size="small">From {from}</Text>
       </Card>

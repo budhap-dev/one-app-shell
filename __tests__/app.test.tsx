@@ -10,6 +10,7 @@ import type { MiniApp } from '../src/miniapps/types';
 import { AppsContext } from '../src/shell/AppsContext';
 import { Menu } from '../src/shell/Menu';
 import { StoreProvider } from '../src/state/store';
+import { themes } from '../src/theme/themes';
 
 jest.mock('@expo/vector-icons', () => ({ MaterialCommunityIcons: Object.assign(() => null, { font: {} }) }));
 
@@ -246,4 +247,19 @@ test('scanning suggests one thing with its aisle, and Not now moves on', async (
   expect(await screen.findByText(inStore.places[idea].aisle)).toBeTruthy();
   await press(button(`Not now, ${products[idea].name}`));
   await waitFor(() => expect(screen.queryByRole('button', { name: `Not now, ${products[idea].name}` })).toBeNull());
+});
+
+test('a chosen theme changes the app, and stays after signing out', async () => {
+  const theme = themes.find((t) => t.line)!;
+  await open();
+  expect(screen.queryByText(theme.line!)).toBeNull();
+  await pressMenu('button', /^Theme\./);
+  const choice = await screen.findByRole('radio', { name: `${theme.name}. ${theme.line}` });
+  await press(choice);
+  expect(choice).toBeChecked();
+  await press(button('Back'));
+  expect(await screen.findByText(theme.line!)).toBeTruthy();
+  await pressMenu('button', /^Sign out\./);
+  await press(await screen.findByRole('button', { name: `Continue as ${first.firstName}` }));
+  expect(await screen.findByText(theme.line!)).toBeTruthy();
 });

@@ -12,7 +12,7 @@ export type MenuItem = {
   icon: IconName;
   to:
     | { kind: 'tab'; tab: string }
-    | { kind: 'screen'; name: 'List' | 'Basket' | 'MemberCard' | 'Privacy' | 'Next' }
+    | { kind: 'screen'; name: 'List' | 'Basket' | 'MemberCard' | 'Privacy' | 'Theme' | 'Next' }
     | { kind: 'placeholder'; about: string; samples: string[] };
 };
 

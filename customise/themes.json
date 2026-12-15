@@ -1,0 +1,19 @@
+[
+  { "id": "spring", "group": "Seasons", "name": "Spring", "line": "Lighter evenings, fresher picks", "icon": "spring", "brand": { "main": "#1f5a3a", "on": "#ffffff" }, "highlight": { "main": "#ffc2d9", "on": "#17402a" } },
+  { "id": "summer", "group": "Seasons", "name": "Summer", "line": "Barbecues, beaches and the odd shower", "icon": "summer", "brand": { "main": "#0b5274", "on": "#ffffff" }, "highlight": { "main": "#ffd23f", "on": "#0b3a50" } },
+  { "id": "autumn", "group": "Seasons", "name": "Autumn", "line": "Crunchy leaves and cosy nights in", "icon": "autumn", "brand": { "main": "#6b2d12", "on": "#ffffff" }, "highlight": { "main": "#ffb347", "on": "#4a1d0a" } },
+  { "id": "winter", "group": "Seasons", "name": "Winter", "line": "Warm coats and hot puddings", "icon": "winter", "brand": { "main": "#34506e", "on": "#ffffff" }, "highlight": { "main": "#d3ebfd", "on": "#1d3557" } },
+
+  { "id": "easter", "group": "Festivals and events", "name": "Easter", "line": "Eggs, hot cross buns and a long weekend", "icon": "easter", "brand": { "main": "#6f45a0", "on": "#ffffff" }, "highlight": { "main": "#fff0a0", "on": "#3f2463" } },
+  { "id": "eid", "group": "Festivals and events", "name": "Eid", "line": "Gifts, sweets and a full table", "icon": "eid", "brand": { "main": "#0f4d3f", "on": "#ffffff" }, "highlight": { "main": "#f2cf63", "on": "#0f3d33" } },
+  { "id": "carnival", "group": "Festivals and events", "name": "Carnival", "line": "Big flavours for the bank holiday", "icon": "carnival", "brand": { "main": "#005f63", "on": "#ffffff" }, "highlight": { "main": "#ff8fc4", "on": "#3d0a26" } },
+  { "id": "diwali", "group": "Festivals and events", "name": "Diwali", "line": "Light the lamps and share the sweets", "icon": "diwali", "brand": { "main": "#7d1538", "on": "#ffffff" }, "highlight": { "main": "#ffb000", "on": "#4a0c21" } },
+  { "id": "halloween", "group": "Festivals and events", "name": "Halloween", "line": "Tricks, treats and last-minute costumes", "icon": "halloween", "brand": { "main": "#1f1b24", "on": "#ffffff" }, "highlight": { "main": "#ff8a1f", "on": "#1f1b24" } },
+  { "id": "bonfire", "group": "Festivals and events", "name": "Bonfire Night", "line": "Sparklers, soup and toffee apples", "icon": "bonfire", "brand": { "main": "#14213d", "on": "#ffffff" }, "highlight": { "main": "#ff8066", "on": "#14213d" } },
+  { "id": "christmas", "group": "Festivals and events", "name": "Christmas", "line": "Crackers, crumble and all the trimmings", "icon": "christmas", "brand": { "main": "#a4161a", "on": "#ffffff" }, "highlight": { "main": "#f7e6b8", "on": "#5c0b0e" } },
+
+  { "id": "big-sale", "group": "Offers", "name": "Big Sale", "line": "When it’s gone, it’s gone", "icon": "sale", "brand": { "main": "#1238a8", "on": "#ffffff" }, "highlight": { "main": "#ffe04a", "on": "#0c2468" } },
+  { "id": "black-friday", "group": "Offers", "name": "Black Friday", "line": "Deals worth setting an alarm for", "icon": "deal", "brand": { "main": "#111111", "on": "#ffffff" }, "highlight": { "main": "#ff5c7a", "on": "#111111" } },
+  { "id": "meal-deal", "group": "Offers", "name": "Meal Deal", "line": "A main, a snack and a drink", "icon": "mealDeal", "brand": { "main": "#b3360e", "on": "#ffffff" }, "highlight": { "main": "#cdf07a", "on": "#2c3a05" } },
+  { "id": "yellow-sticker", "group": "Offers", "name": "Yellow Sticker", "line": "Reduced to clear, still delicious", "icon": "sticker", "brand": { "main": "#574800", "on": "#ffffff" }, "highlight": { "main": "#ffe600", "on": "#332a00" } }
+]

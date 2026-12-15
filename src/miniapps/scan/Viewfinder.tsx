@@ -3,14 +3,17 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { scanSweepMs } from '../../theme/motion';
+import { useTheme } from '../../theme/theme';
 import { color, radius } from '../../theme/tokens';
 import { ProductPicture } from '../../ui/ProductPicture';
 
 const height = 190;
-const corner = { position: 'absolute' as const, width: 28, height: 28, borderColor: color.highlight };
+const corner = { position: 'absolute' as const, width: 28, height: 28 };
 
 /** A drawing of a scanner. It never uses the camera. `count` goes up with each scan, which flashes the frame. */
 export function Viewfinder({ product, count }: { product: string; count: number }) {
+  const theme = useTheme();
+  const frame = [corner, { borderColor: theme.highlight }];
   const still = useReducedMotion();
   const focused = useIsFocused();
   const line = useSharedValue(0);
@@ -31,11 +34,11 @@ export function Viewfinder({ product, count }: { product: string; count: number 
   return (
     <View aria-hidden importantForAccessibility="no-hide-descendants" style={{ height, borderRadius: radius.l, backgroundColor: color.viewfinder, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
       <ProductPicture id={product} size={104} />
-      <View style={[corner, { top: 16, left: 16, borderTopWidth: 4, borderLeftWidth: 4 }]} />
-      <View style={[corner, { top: 16, right: 16, borderTopWidth: 4, borderRightWidth: 4 }]} />
-      <View style={[corner, { bottom: 16, left: 16, borderBottomWidth: 4, borderLeftWidth: 4 }]} />
-      <View style={[corner, { bottom: 16, right: 16, borderBottomWidth: 4, borderRightWidth: 4 }]} />
-      <Animated.View style={[{ position: 'absolute', top: 0, left: 28, right: 28, height: 3, borderRadius: 2, backgroundColor: color.highlight }, sweep]} />
+      <View style={[frame, { top: 16, left: 16, borderTopWidth: 4, borderLeftWidth: 4 }]} />
+      <View style={[frame, { top: 16, right: 16, borderTopWidth: 4, borderRightWidth: 4 }]} />
+      <View style={[frame, { bottom: 16, left: 16, borderBottomWidth: 4, borderLeftWidth: 4 }]} />
+      <View style={[frame, { bottom: 16, right: 16, borderBottomWidth: 4, borderRightWidth: 4 }]} />
+      <Animated.View style={[{ position: 'absolute', top: 0, left: 28, right: 28, height: 3, borderRadius: 2, backgroundColor: theme.highlight }, sweep]} />
       <Animated.View style={[{ position: 'absolute', inset: 0, backgroundColor: color.onViewfinder }, light]} />
     </View>
   );

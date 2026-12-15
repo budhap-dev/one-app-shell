@@ -5,6 +5,7 @@ import { customerById, inStore, money, offers, products, tabTitle } from '../../
 import { suggestNext, type Suggestion as Found } from '../../services/inStore';
 import { useStore } from '../../state/store';
 import { rise } from '../../theme/motion';
+import { useTheme } from '../../theme/theme';
 import { color, space } from '../../theme/tokens';
 import { AddToList } from '../../ui/AddToList';
 import { AppIcon } from '../../ui/AppIcon';
@@ -15,6 +16,7 @@ import { Text } from '../../ui/Text';
 
 /** One suggestion at a time, with where to find it. Shows nothing when there is nothing useful to say. */
 export function Suggestion() {
+  const theme = useTheme();
   const { state, dispatch } = useStore();
   const { lastScanned, trolley, list, notNow } = state;
   const [found, setFound] = useState<Found>();
@@ -43,7 +45,7 @@ export function Suggestion() {
           </View>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
-          <AppIcon name="place" tint={color.brand} />
+          <AppIcon name="place" tint={theme.brand} />
           <View style={{ flex: 1 }}>
             <Text strong>{found.aisle}</Text>
             <Text muted size="small">In stock at {inStore.store}</Text>
