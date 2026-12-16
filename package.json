@@ -3,6 +3,24 @@
   "version": "1.0.0",
   "description": "A demo of one shopping app that joins up four services. Everything in it is made up.",
   "main": "index.ts",
+  "scripts": {
+    "setup": "bash setup.sh",
+    "start": "expo start",
+    "web": "expo start --web",
+    "android": "expo start -a",
+    "ios": "expo start -i",
+    "icon": "node scripts/make-icon.js",
+    "android:build": "npm run icon && expo prebuild --platform android --no-clean --no-install && expo run:android",
+    "ios:build": "npm run icon && expo prebuild --platform ios --no-clean --no-install && expo run:ios",
+    "ios:release": "npm run ios:build -- --configuration Release --no-bundler",
+    "android:release": "npm run android:build -- --variant release --no-bundler",
+    "pods": "pod install --project-directory=ios",
+    "native:reset": "npm run icon && expo prebuild --clean",
+    "test": "jest",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm run lint && npm test"
+  },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.19",
     "@expo/vector-icons": "^15.0.2",
@@ -40,23 +58,6 @@
     "jest-expo": "~58.0.16",
     "test-renderer": "^1.3.3",
     "typescript": "~6.0.3"
-  },
-  "scripts": {
-    "start": "expo start",
-    "web": "expo start --web",
-    "android": "expo start -a",
-    "ios": "expo start -i",
-    "icon": "node scripts/make-icon.js",
-    "android:build": "npm run icon && expo prebuild --platform android --no-clean --no-install && expo run:android",
-    "ios:build": "npm run icon && expo prebuild --platform ios --no-clean --no-install && expo run:ios",
-    "ios:release": "npm run ios:build -- --configuration Release --no-bundler",
-    "android:release": "npm run android:build -- --variant release --no-bundler",
-    "pods": "pod install --project-directory=ios",
-    "native:reset": "npm run icon && expo prebuild --clean",
-    "test": "jest",
-    "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
-    "check": "npm run typecheck && npm run lint && npm test"
   },
   "private": true,
   "engines": {
