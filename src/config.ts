@@ -8,7 +8,7 @@ import productMap from '../customise/products.json';
 import store from '../customise/in-store.json';
 import type { IconName } from '../customise/icons';
 
-export type Product = { id: string; app: string; name: string; detail: string; price: number };
+export type Product = { id: string; app: string; name: string; detail: string; price: number; barcode?: string };
 export type Offer = { id: string; product: string; back: number; title: string };
 export type Reason = { from: string; text: string };
 export type Pick = { product: string; reason: string; score?: number };
@@ -49,6 +49,17 @@ export const customers = customerList as unknown as Customer[];
 export const popular = popularData;
 export const inStore: { store: string; places: Record<string, { aisle: string; inStock: boolean }>; goesWith: Record<string, string[]> } = store;
 export const ideas = ideaList as Idea[];
+
+/** Puts a barcode into an address such as https://pictures.example.com/{barcode}.png. Phones only load https addresses. */
+export function pictureAddress(address: string, barcode = '') {
+  if (!barcode || !address.startsWith('https://') || !address.includes('{barcode}')) return undefined;
+  return address.split('{barcode}').join(encodeURIComponent(barcode));
+}
+
+// Expo only fills this in when it is written out in full.
+const pictures = process.env.EXPO_PUBLIC_PRODUCT_PICTURE_URL || app.productPictureAddress;
+/** Where to fetch a product's picture, if there is an address and the product has a barcode. */
+export const productPicture = (id: string) => pictureAddress(pictures, products[id]?.barcode);
 
 export const customerById = (id: string) => customers.find((c) => c.id === id) ?? customers[0];
 export const tabTitle = (id: string) => tabs[id]?.title ?? id;

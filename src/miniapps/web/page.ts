@@ -1,5 +1,5 @@
 // The small shop page used when a tab has no web address, so the demo works with no network.
-import { customerById, money, products, tabs, tabTitle } from '../../config';
+import { customerById, money, productPicture, products, tabs, tabTitle } from '../../config';
 import type { Theme } from '../../theme/themes';
 import { appColour, appTint, color, radius } from '../../theme/tokens';
 import { productSvg } from '../../ui/art';
@@ -11,9 +11,14 @@ export function shopPage(id: string, customerId: string, theme: Theme) {
   const picks = customerById(customerId).picks.map((pick) => pick.product);
   const rank = (product: string) => (picks.includes(product) ? picks.indexOf(product) : picks.length);
   const shown = Object.values(products).filter((p) => p.app === id).sort((a, b) => rank(a.id) - rank(b.id)).slice(0, 4);
+  // The drawing shows until the picture for the barcode has loaded, and stays if it can't.
+  const fetched = (product: string) => {
+    const address = productPicture(product);
+    return address ? `<img src="${safe(address)}" alt="" onload="this.parentNode.classList.add('loaded')">` : '';
+  };
   const items = shown.map((p) => `
     <li>
-      <div class="picture" aria-hidden="true">${productSvg(p.id) ?? ''}</div>
+      <div class="picture" aria-hidden="true">${productSvg(p.id) ?? ''}${fetched(p.id)}</div>
       <h2>${safe(p.name)}</h2>
       <p>${safe(p.detail)}</p>
       <strong>${safe(money(p.price))}</strong>
@@ -31,6 +36,10 @@ export function shopPage(id: string, customerId: string, theme: Theme) {
   li { background: ${color.surface}; border: 1px solid ${color.divider}; border-radius: ${radius.l}px; padding: 12px; display: flex; flex-direction: column; gap: 4px }
   .picture { background: ${appTint(id)}; border-radius: ${radius.m}px; padding: 12px; min-height: 110px; display: grid; place-items: center }
   .picture svg { width: 88px; height: 88px }
+  .picture img { display: none; width: 100%; height: 88px; object-fit: contain }
+  .loaded { background: ${color.surface} }
+  .loaded svg { display: none }
+  .loaded img { display: block }
   h2 { font-size: 16px; line-height: 1.3; margin-top: 4px }
   p { color: ${color.textMuted}; font-size: 14px }
   button { margin-top: auto; min-height: 48px; border: 0; border-radius: 24px; background: ${theme.action}; color: ${theme.onAction}; font: inherit; font-weight: 700; padding: 8px }
