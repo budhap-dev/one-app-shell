@@ -306,50 +306,41 @@ else
   line "$dim-$plain" 'Android project' "${dim}skipped until the tools above are ready$plain"
 fi
 
+# place "Name" starts a list of steps. todo "What it does" "command" adds the next one.
+place() { number=0; heading "$1"; }
+todo() {
+  number=$((number + 1))
+  printf '   %s%d%s  %s\n' "$bold" "$number" "$plain" "$1"
+  [ -z "${2:-}" ] || command_line "$2"
+}
+not_ready() { heading "$1"; printf "   ${yellow}Not ready.$plain Fix what is marked above, then run ./setup.sh again.\n"; }
+
 printf '\n%s%s  What to do next%s\n' "$bold" "$green" "$plain"
+printf '  %sChoose one place to run the app, and follow its steps in order.%s\n' "$dim" "$plain"
 
-heading 'Browser'
-command_line 'npm run web'
-hint 'Then open http://localhost:8081/phone.html'
+place 'Browser, the quickest'
+todo 'Start the app. Keep this terminal open while you use it. Ctrl+C stops it.' 'npm run web'
+todo 'Open this address in your browser. It shows the app in a phone frame.' 'http://localhost:8081/phone.html'
 
-heading 'iPhone'
 if [ -n "$ios" ]; then
-  if [ ${#ios_fix[@]} -gt 0 ]; then hint 'Do this once first:'; command_line "${ios_fix[0]}"; fi
+  place 'iPhone simulator'
+  if [ ${#ios_fix[@]} -gt 0 ]; then todo 'Make your Mac use the newer Xcode. Needed once. It asks for your password.' "${ios_fix[0]}"; fi
+  if [ -z "$simulator" ]; then todo 'Download the iPhone simulator. Needed once. It is large.' 'xcodebuild -downloadPlatform iOS'; fi
+  todo 'Build the app, install it on the simulator and open it. The first time is slow.' 'npm run ios:release'
   if [ -n "$old_xcode" ]; then hint "${yellow}Xcode $old_xcode may be too old for this.$plain If it fails, update to 26.4 or newer."; fi
-  if [ -z "$simulator" ]; then hint 'To add a simulator, which is a large download:'; command_line 'xcodebuild -downloadPlatform iOS'; fi
-  hint 'On a simulator:'
-  command_line 'npm run ios:release'
-  hint 'On a real iPhone, connect it with a cable, then:'
-  hint '1. Open the project in Xcode:'
-  command_line 'open ios/*.xcworkspace'
-  hint '   Choose the app under Targets, then your team in Signing & Capabilities.'
-  hint '2. On the iPhone, turn on Developer Mode in Settings, Privacy & Security.'
-  hint '3. Install it, and choose your iPhone from the list:'
-  command_line 'npm run ios:release -- --device'
 else
-  hint "${yellow}Not ready.$plain Fix what is marked above, then run ./setup.sh again."
+  not_ready 'iPhone simulator'
 fi
 
-heading 'Android'
 if [ -n "$android" ]; then
-  if [ ${#android_fix[@]} -gt 0 ]; then hint 'Do this once first:'; command_line "${android_fix[0]}"; fi
-  if [ -z "$emulator" ]; then hint 'To add an emulator, open Device Manager in Android Studio and create a virtual device.'; fi
-  hint 'On an emulator:'
-  command_line 'npm run android:release'
-  hint 'On a real phone, turn on USB debugging in its Developer options.'
-  hint 'Connect it, then choose it from the list:'
-  command_line 'npm run android:release -- --device'
+  place 'Android emulator'
+  if [ ${#android_fix[@]} -gt 0 ]; then todo 'Tell your terminal where Java is. Needed once.' "${android_fix[0]}"; fi
+  if [ -z "$emulator" ]; then todo 'In Android Studio, open Device Manager and create a virtual device. Needed once.'; fi
+  todo 'Build the app, install it on the emulator and open it. The first time is slow.' 'npm run android:release'
 else
-  hint "${yellow}Not ready.$plain Fix what is marked above, then run ./setup.sh again."
+  not_ready 'Android emulator'
 fi
 
-if [ -n "$ios$android" ]; then
-  heading 'While you are changing things'
-  hint 'This installs a version that updates as you edit. It needs this computer running.'
-  [ -z "$ios" ] || command_line 'npm run ios:build'
-  [ -z "$android" ] || command_line 'npm run android:build'
-fi
-printf '\n   %sThe README says how to change the name, colours, products and pictures.%s\n' "$dim" "$plain"
-echo
+printf '\n  %sTo use a real phone, see "On a real phone" in README.md.%s\n\n' "$dim" "$plain"
 
 [ -z "$failed" ]
