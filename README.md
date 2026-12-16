@@ -29,15 +29,15 @@ It gets everything ready, but doesn't start or install the app:
 3. Makes your `.env.local` settings file, or checks the one you have, and looks for mistakes in `customise/`.
 4. Draws the app icon, and makes the iPhone and Android projects, with their pods.
 
-It ends with what to do next. These are the main commands:
+It ends with the steps to build and run the app, and what each one does. These are the main commands:
 
 | To run it | Command |
 |---|---|
 | In the browser | `npm run web` |
 | On an iPhone simulator | `npm run ios:release` |
-| On a real iPhone | `npm run ios:release -- --device`, after choosing your team in Xcode |
+| On a real iPhone | `npm run ios:release -- --device`, after the steps [below](#on-a-real-phone) |
 | On an Android emulator | `npm run android:release` |
-| On a real Android phone | `npm run android:release -- --device` |
+| On a real Android phone | `npm run android:release -- --device`, after the steps [below](#on-a-real-phone) |
 
 The `release` commands install the app with its own name and icon, and it then runs without the computer. Use `npm run ios:build` or `npm run android:build` for a version that updates as you edit files.
 
@@ -46,6 +46,20 @@ You can run the script again at any time. It keeps your settings. If one phone i
 **Xcode version:** [Expo asks for](https://docs.expo.dev/versions/v58.0.0/) 26.4 or newer. With 26.0 to 26.3 the script warns you and carries on, but the iPhone build may fail. If you have several Xcodes in Applications, it uses the newest when the chosen one is too old.
 
 `npm run setup` does the same, and also works if your Mac says "permission denied".
+
+### On a real phone
+
+Run `./setup.sh` first. If it lists a step for Xcode or Java that is needed once, do that too. Then, for an iPhone:
+
+1. Connect it to the Mac with a cable.
+2. Run `open ios/*.xcworkspace` to open the project in Xcode. Choose the app under **Targets**, then your team in **Signing & Capabilities**. Apple needs this before an app can go on a real iPhone.
+3. On the iPhone, turn on **Developer Mode** in **Settings**, **Privacy & Security**.
+4. Run `npm run ios:release -- --device` and choose your iPhone from the list. This builds the app and installs it.
+
+For an Android phone:
+
+1. Turn on **USB debugging** in the phone's Developer options, then connect it with a cable.
+2. Run `npm run android:release -- --device` and choose your phone from the list. This builds the app and installs it.
 
 ### Step by step
 
@@ -59,7 +73,7 @@ You can run the script again at any time. It keeps your settings. If one phone i
 
 3. Open http://localhost:8081/phone.html to see it at phone size, with buttons for tablet sizes. http://localhost:8081 fills the whole window.
 
-**On a real phone:** install Expo Go from the app store, run `npm start`, and scan the code. The phone and computer must be on the same network. Some networks block this, so use the browser if it doesn't connect.
+**On a real phone, without building:** install Expo Go from the app store, run `npm start`, and scan the code. The phone and computer must be on the same network. Some networks block this, so use the browser if it doesn't connect.
 
 **On a simulator or emulator:**
 
