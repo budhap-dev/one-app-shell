@@ -37,7 +37,7 @@ The whole demo works in a browser at phone and tablet sizes. It opens in the iPh
 | The theme stays after signing out, but not after closing the app | It belongs to the phone, not the customer. Remembering it needs a storage package, such as `@react-native-async-storage/async-storage` |
 | Product pictures can come from an address with the barcode in it | Set in `customise/app.json` or `.env.local`. The drawing shows first and stays if the picture can't load, so the demo still works with no network. The rule is `pictureAddress` in `src/config.ts` |
 | Light theme only | Colours are named by role in `src/theme/tokens.ts`, so a dark theme can be added later |
-| `setup.sh` installs release builds, with `--no-bundler` | They run without the computer and have no developer menu. Without `--no-bundler`, Expo starts its server and the script never finishes |
+| `setup.sh` only prepares. `npm run ios:release` and `npm run android:release` install the app | Each can be run again on its own. Release builds run without the computer and have no developer menu. They use `--no-bundler`, or Expo starts its server and the command never finishes |
 
 ## Making the single sign-in real
 

@@ -49,6 +49,8 @@
     "icon": "node scripts/make-icon.js",
     "android:build": "npm run icon && expo prebuild --platform android --no-clean --no-install && expo run:android",
     "ios:build": "npm run icon && expo prebuild --platform ios --no-clean --no-install && expo run:ios",
+    "ios:release": "npm run ios:build -- --configuration Release --no-bundler",
+    "android:release": "npm run android:build -- --variant release --no-bundler",
     "pods": "pod install --project-directory=ios",
     "native:reset": "npm run icon && expo prebuild --clean",
     "test": "jest",
