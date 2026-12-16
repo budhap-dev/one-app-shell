@@ -4,7 +4,7 @@ Background for anyone picking this up. The [README](../README.md) covers running
 
 ## Where things stand (15 December 2026)
 
-The whole demo works in a browser at phone and tablet sizes. It has not yet been run on a simulator, an emulator or a real phone.
+The whole demo works in a browser at phone and tablet sizes. It opens in the iPhone simulator, but the whole demo hasn't been gone through there. It has not yet been run on an Android emulator or a real phone.
 
 **Next steps**
 
@@ -21,10 +21,12 @@ The whole demo works in a browser at phone and tablet sizes. It has not yet been
 | Most of `customise/` is JSON | `app.config.js` needs the app name and colour too, and can read JSON directly |
 | `food`, `style`, `perks` and `scan` are fixed ids, with separate titles | Names can change without touching code |
 | Tests read their names and prices from `customise/` | They still pass after the names and users change |
-| It runs in a browser as well as on phones | It can be shown on a laptop with nothing else installed. `public/phone.html` adds the phone frame |
+| It runs in a browser as well as on phones | It can be shown on a computer with nothing else installed. `public/phone.html` adds the phone frame |
 | For you is the first tab, and belongs to the shell | It was reached only from the logo and the menu, and was too easy to miss. It isn't in the mini app registry |
 | Web pages can only send two messages, and the sender is checked | A page in a tab shouldn't be able to control the app. The rules are in `src/miniapps/web/messages.ts` |
 | `ios/` and `android/` are not in the repository | Expo makes them from `app.config.js` |
+| The home screen icon is drawn by `scripts/make-icon.js`, with the app name on it | Changing `appName` is enough. It overwrites `assets/icon.png` and `assets/icon-foreground.png`, so don't edit those by hand |
+| The build commands run `expo prebuild --no-clean` first | Expo doesn't update native folders that already exist, so a new name or icon was ignored. Without `--no-clean` it deletes them, and the signing team set in Xcode with them |
 | One session, created in `src/services/session.ts` and kept in the store | Every tab uses the same one. Signing out clears it everywhere |
 | One basket screen, but a separate checkout for each shop | Each shop keeps its own prices, stock, payment and refunds |
 | The scanned trolley is never mixed with the basket | Those items are already in the customer's hands, so they could be paid for twice |
@@ -33,7 +35,9 @@ The whole demo works in a browser at phone and tablet sizes. It has not yet been
 | `Loader` for whole-screen waits, `Skeleton` inside a page | The skeleton keeps the layout from jumping. The loader suits waits with no layout yet |
 | A theme changes the brand colours, not the four tab colours | Customers still know which shop they are in. Components get the brand colours from `useTheme()`. Colours that never change stay in `tokens.ts` |
 | The theme stays after signing out, but not after closing the app | It belongs to the phone, not the customer. Remembering it needs a storage package, such as `@react-native-async-storage/async-storage` |
+| Product pictures can come from an address with the barcode in it | Set in `customise/app.json` or `.env.local`. The drawing shows first and stays if the picture can't load, so the demo still works with no network. The rule is `pictureAddress` in `src/config.ts` |
 | Light theme only | Colours are named by role in `src/theme/tokens.ts`, so a dark theme can be added later |
+| `setup.sh` installs release builds, with `--no-bundler` | They run without the computer and have no developer menu. Without `--no-bundler`, Expo starts its server and the script never finishes |
 
 ## Making the single sign-in real
 
@@ -56,4 +60,4 @@ Start by asking who runs sign-in for each of the four services today, and whethe
 - Screens call `src/services/`, never the data files directly, for anything a real service would supply.
 - Under Jest, animations don't run, so the open menu still counts as hidden. The tests use `includeHiddenElements` for it.
 - The loading layer over a web page must let taps through (`pointerEvents: 'none'`), or it swallows the first tap while it fades.
-- Keep real brand names, internal addresses and customer data out of this public repository.
+- Keep real brand names, internal addresses and customer data out of any public repository.

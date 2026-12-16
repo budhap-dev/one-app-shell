@@ -1,7 +1,7 @@
 // Checks the files in customise/, so a typing mistake there gives a clear message.
 import app from '../customise/app.json';
 import colours from '../customise/colours.json';
-import { customers, ideas, inStore, offers, popular, products, tabs } from '../src/config';
+import { customers, ideas, inStore, offers, pictureAddress, popular, products, tabs } from '../src/config';
 import { contrast } from '../src/theme/contrast';
 import { themes } from '../src/theme/themes';
 import { color, contrastPairs } from '../src/theme/tokens';
@@ -16,6 +16,15 @@ test('every product belongs to a tab and has a price', () => {
     need(tabs[p.app], `products.json: "${p.id}" has the app "${p.app}", which is not in app.json`);
     need(p.price > 0, `products.json: "${p.id}" needs a price above zero`);
   });
+  expect(problems).toEqual([]);
+});
+
+test('barcodes and the picture address are written correctly', () => {
+  const barcodes = Object.values(products).map((p) => p.barcode).filter(Boolean);
+  Object.values(products).forEach((p) => need(p.barcode === undefined || (typeof p.barcode === 'string' && !/\s/.test(p.barcode)), `products.json: put the barcode of "${p.id}" in quotes, with no spaces`));
+  need(new Set(barcodes).size === barcodes.length, 'products.json: two products have the same barcode');
+  const address = app.productPictureAddress;
+  need(!address || pictureAddress(address, '1'), 'app.json: productPictureAddress must start with https:// and have {barcode} in it');
   expect(problems).toEqual([]);
 });
 

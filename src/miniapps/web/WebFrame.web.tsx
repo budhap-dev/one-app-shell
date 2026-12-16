@@ -1,4 +1,4 @@
-// The browser version of the web view, used when the demo runs on a laptop without a phone.
+// The browser version of the web view, used when the demo runs on a computer without a phone.
 import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { color } from '../../theme/tokens';
 import type { FrameProps } from './frameTypes';

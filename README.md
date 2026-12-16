@@ -14,6 +14,25 @@ Everything is made up: the names, customers, prices and offers. There is no sign
 
 You need [Node](https://nodejs.org) 22.13 or newer. No phone or emulator is needed to run it in a browser.
 
+### The quick way, on a Mac
+
+Open a terminal in the folder and run `./setup.sh`. It asks where you want the app, then checks your tools, installs the packages, makes your `.env.local` settings file, and builds and installs the app with its own name and icon.
+
+| Command | What it does |
+|---|---|
+| `./setup.sh web` | Runs it in the browser |
+| `./setup.sh ios` | Installs it on an iPhone simulator. Needs Xcode and CocoaPods |
+| `./setup.sh android` | Installs it on an Android emulator. Needs Android Studio |
+| `./setup.sh both` | Both phones, one after the other |
+
+Add `--device` to choose a connected phone. A real iPhone also needs a signing team, set in Xcode. Add `--dev` for a version that updates as you edit files. Without it, the installed app runs on its own.
+
+It won't overwrite your settings. If a tool is missing, it says what to install. It doesn't install Xcode or Android Studio, but it installs CocoaPods if you have Homebrew.
+
+If your Mac says "permission denied", run `bash setup.sh` instead.
+
+### Step by step
+
 1. Choose **Code**, then **Download ZIP**, and unzip it. Or clone the repository.
 2. Open a terminal in the folder and run:
 
@@ -24,7 +43,7 @@ You need [Node](https://nodejs.org) 22.13 or newer. No phone or emulator is need
 
 3. Open http://localhost:8081/phone.html to see it at phone size, with buttons for tablet sizes. http://localhost:8081 fills the whole window.
 
-**On a real phone:** install Expo Go from the app store, run `npm start`, and scan the code. The phone and computer must be on the same network. Work networks often block this, so use the browser if it doesn't connect.
+**On a real phone:** install Expo Go from the app store, run `npm start`, and scan the code. The phone and computer must be on the same network. Some networks block this, so use the browser if it doesn't connect.
 
 **On a simulator or emulator:**
 
@@ -34,17 +53,41 @@ You need [Node](https://nodejs.org) 22.13 or newer. No phone or emulator is need
 | First | Open the Simulator app | Start the virtual device |
 | Then run | `npm run ios` | `npm run android` |
 
-The first run installs a viewer app, Expo Go, on the simulator or emulator. If your network blocks that download, build the app itself instead. This takes longer the first time, and also gives you the real app icon and name:
+These open the app inside a viewer app, Expo Go, so the home screen shows Expo Go's icon and name.
+
+**To install it with its own icon and name,** build the app itself. This takes longer the first time. It also helps if your network blocks the Expo Go download:
 
 - iPhone: `npm run ios:build`. This also needs [CocoaPods](https://cocoapods.org). It runs `pod install` for you the first time. If you need to run that again yourself, use `npm run pods`.
 - Android: `npm run android:build`. If it can't find the Android SDK, set `ANDROID_HOME` to the SDK location shown in Android Studio's settings. On a Mac that is usually `~/Library/Android/sdk`.
 
-These create `ios/` and `android/` folders, which you can open in Xcode and Android Studio. After changing the app name or icon, run `npm run native:reset` to delete them and make them again.
+These create `ios/` and `android/` folders, which you can open in Xcode and Android Studio. Each build draws the icon from your app name and colours, and puts the new name and icon in these folders. If a build goes wrong, run `npm run native:reset` to delete the folders and make them again. That also removes changes you made in Xcode or Android Studio, such as the signing team.
 
-**On a work computer:**
+Changing the app name also changes the app's id, so the phone treats it as a new app. Delete the old one yourself.
 
-- `npm install` uses whichever package registry your computer is set up for. If a package is blocked, ask your IT team. Don't turn off certificate checks.
+**On a network with restrictions:**
+
+- `npm install` uses whichever package registry npm is set up for. If the public one is blocked, set npm to one your network allows. Don't turn off certificate checks.
 - The Expo tools send anonymous usage data to their makers. To stop that, set `EXPO_NO_TELEMETRY=1` before you run them.
+
+## Update it
+
+**After changing anything in `customise/` or `.env.local`:**
+
+| How you run it | What to do |
+|---|---|
+| In the browser, or installed with `--dev` | Most changes show when you save. After changing `appName` or `.env.local`, stop it with Ctrl+C and run the same command again |
+| Installed on a simulator, emulator or phone | Run the same command again, such as `./setup.sh ios`. It rebuilds the app and replaces the old one |
+
+If you changed the app name, the new app is installed beside the old one. Delete the old one yourself.
+
+**To move to a newer version of this project:**
+
+1. Commit your own changes first, so you can go back.
+2. Replace the project's files with the new ones, but keep your `customise/` folder and `.env.local`.
+3. Look at what changed in the new `customise/` folder, and copy over any new settings, such as `productPictureAddress` in `app.json`. `.env.local` gets its new settings when you run `setup.sh`.
+4. Run `./setup.sh`, then `npm run check`, which says if something in `customise/` is missing.
+
+**To update the packages:** run `npx expo install --check`. It offers the versions that work together. Then run `npm run check`.
 
 ## Make it yours
 
@@ -54,7 +97,8 @@ Everything you are likely to change is in the [customise](customise) folder. Sav
 |---|---|
 | App name, tab names, currency, web addresses, delivery wording | `customise/app.json` |
 | Customers: names, balances, plans, picks, offers and starting baskets | `customise/customers.json` |
-| Products and prices | `customise/products.json` |
+| Products, prices and barcodes | `customise/products.json` |
+| Where product pictures come from | `productPictureAddress` in `customise/app.json` |
 | Offers | `customise/offers.json` |
 | Store name, aisles, stock, and what goes with what | `customise/in-store.json` |
 | Picks shown when personalisation is off | `customise/popular.json` |
@@ -64,18 +108,46 @@ Everything you are likely to change is in the [customise](customise) folder. Sav
 | Icons, for tabs and the menu | `customise/icons.ts` |
 | Logo and product photos | `customise/images.ts`, with files in `customise/images/` |
 | Fonts | `customise/fonts.ts`, with files in `customise/fonts/` |
-| The icon on the phone's home screen | `assets/icon.png` and `assets/icon-foreground.png`, 1024 by 1024 |
+| The icon on the phone's home screen | Nothing: it is drawn from `appName` and `colours.json`. To use your own picture, save it as `customise/images/app-icon.png`, 1024 by 1024 |
 
 Some things to know:
 
 - **Keep the ids.** `food`, `style`, `perks` and `scan` are internal ids that link the files together. Change their `title` instead, which is the name people see. The same goes for product, offer and customer ids, unless you change them everywhere.
-- **Restart for the app name.** After changing `appName`, stop the app and run it again.
+- **Restart for the app name.** After changing `appName`, stop the app and run it again. If you installed it with its own icon, run the build command again.
+- **Short names look best on the icon.** Up to about 10 letters is easy to read. Longer names of two or more words go on two lines. Names in other alphabets, such as Arabic or Chinese, show the four tiles alone.
 - **Check your changes** with `npm test`. It says in plain words if, for example, a customer has an offer that doesn't exist, or a colour is too hard to read against its background.
 - **Add a customer** by copying a block in `customers.json` and giving it a new `id`. They appear on the sign-in screen, and in the menu under Demo controls.
 - **Choose the starting theme** with `theme` in `app.json`, using an id from `themes.json`, or `everyday`.
 - **Add a theme** by copying a line in `themes.json` and giving it a new `id`. Its `icon` is a name from `icons.ts`. Use a dark `brand` colour and a bright `highlight`. `npm test` says if they are hard to read.
 - **Banner pictures** for a customer's `picture` are `sun`, `school`, `baby` and `popular`. The drawings are in `src/ui/art.ts`.
 - **A few words are in the code.** The sample rows on placeholder pages are in `src/shell/menuEntries.ts`, and in the `index.tsx` of each folder in `src/miniapps/`.
+
+### Fetch product pictures by barcode
+
+1. Put the address in `productPictureAddress` in `customise/app.json`, with `{barcode}` where the barcode goes:
+
+   ```
+   "productPictureAddress": "https://pictures.example.com/products/{barcode}.png"
+   ```
+
+   To keep the address out of the repository, set `EXPO_PUBLIC_PRODUCT_PICTURE_URL` in `.env.local` instead. It is used first if both are set. The address still ends up inside the installed app.
+
+2. Put each product's barcode in `customise/products.json`. Keep the quotes, so that zeros at the start aren't lost:
+
+   ```
+   "milk": { "app": "food", "name": "Semi-skimmed milk", "detail": "2 litres", "barcode": "0123456789012", "price": 1.45 }
+   ```
+
+3. Run the app again.
+
+The pictures are used everywhere a product appears. The drawing shows while a picture loads, and stays if there is no barcode or the picture can't load. A picture listed in `customise/images.ts` is used before either.
+
+If the pictures don't appear:
+
+- Open the address in a browser, with a real barcode in it. It must show only the picture, with no sign-in page.
+- It must start with `https://`. Phones block `http://`.
+- The phone, simulator or emulator must be able to reach it. If it needs a VPN, connect that first. A real phone needs its own connection.
+- If the address uses a private certificate, the simulator, emulator or phone must trust it too.
 
 ### Use real websites
 
@@ -85,7 +157,7 @@ Many websites don't allow themselves to be shown inside another web page, so a r
 
 ### Keep private things private
 
-If you add real brand names, logos, fonts, internal web addresses or customer data, keep that copy off public sites, including a public fork of this repository.
+If you add real brand names, logos, fonts, barcodes, internal web addresses or customer data, keep that copy in a private repository.
 
 ## The demo, in about five minutes
 
@@ -118,6 +190,7 @@ React Native with Expo and TypeScript.
 | `src/services/` | Mocked services. To connect a real one, change its file here |
 | `src/state/` | The rules for the list, basket, offers, scanning and balance |
 | `src/theme/` | Sizes, spacing, colours by role, and animation timings |
+| `scripts/` | Draws the home screen icon. Run it alone with `npm run icon` |
 
 **To add a fifth app:** add a folder in `src/miniapps/` that exports a manifest like the others, add it to the list in `registry.ts`, and add its name and colours in `customise/`. The shell builds its tab and menu items from that.
 
@@ -128,5 +201,5 @@ Decisions, known gaps and next steps are in [docs/project-notes.md](docs/project
 ## What has been checked
 
 - The whole demo above, in Chrome, at phone and tablet sizes.
-- The iPhone and Android code compiles and the native projects generate, but the app hasn't been run on a device, simulator or emulator yet.
+- The iPhone and Android code compiles and the native projects generate, and the app opens in the iPhone simulator. The whole demo hasn't been gone through there, and it hasn't been run on an Android emulator or a real phone yet.
 - Still to do by hand: VoiceOver and TalkBack, text at 200%, and Android's back button in the Food and Style tabs.

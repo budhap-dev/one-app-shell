@@ -6,7 +6,7 @@ The Scan app stays in its own repository. It is published as a package, and the 
 scan-app repository  ──▶  @yourcompany/scan 1.0.0  ──▶  one-app-shell
 ```
 
-Do Parts 1 to 4 first, using a package file on your laptop. No accounts are needed. Set up a registry (Part 5) once it works.
+Do Parts 1 to 4 first, using a package file on your computer. No accounts are needed. Set up a registry (Part 5) once it works.
 
 Replace `yourcompany` with your organisation's name, in lowercase. Make the shell changes in a private copy, because the package name shows who you are.
 
@@ -121,7 +121,7 @@ The first command lists what will be included. The second creates `yourcompany-s
 
 ## Part 3. In the shell: connect it
 
-**1. Install the package file.** Use the real path on your laptop:
+**1. Install the package file.** Use the real path on your computer:
 
 ```
 npm install ../scan-app/packages/scan/yourcompany-scan-1.0.0.tgz
@@ -228,7 +228,7 @@ The iPhone simulator has no camera. To scan for real, connect a phone and run `n
 
 ## Part 5. Publish it to a private registry
 
-These steps are for GitHub Packages. For Artifactory or Azure Artifacts, change the registry address and ask your IT team how to log in.
+These steps are for GitHub Packages. For Artifactory or Azure Artifacts, change the registry address, and ask whoever runs it how to log in.
 
 **1. Create a token** on GitHub: Settings, Developer settings, Personal access tokens, **Tokens (classic)**. Tick `write:packages`.
 

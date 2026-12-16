@@ -2,6 +2,7 @@
   "appName": "Pellow",
   "description": "One shopping app that joins up four services",
   "currency": "£",
+  "productPictureAddress": "",
   "theme": "everyday",
   "tabs": {
     "food": { "title": "Food", "webAddress": "", "pageHeading": "Fresh this week", "arrives": "Delivery on Thursday" },
