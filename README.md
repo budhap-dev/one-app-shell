@@ -16,18 +16,34 @@ You need [Node](https://nodejs.org) 22.13 or newer. No phone or emulator is need
 
 ### The quick way, on a Mac
 
-Open a terminal in the folder and run `./setup.sh`. It asks where you want the app, then checks your tools, installs the packages, makes your `.env.local` settings file, and builds and installs the app with its own name and icon.
+Open a terminal in the folder and run:
 
-| Command | What it does |
+```
+./setup.sh
+```
+
+It gets everything ready, but doesn't start or install the app:
+
+1. Checks Node, Xcode, CocoaPods, the Android SDK and Java, and says how to fix anything missing. It installs CocoaPods if you have Homebrew.
+2. Installs the packages.
+3. Makes your `.env.local` settings file, or checks the one you have, and looks for mistakes in `customise/`.
+4. Draws the app icon, and makes the iPhone and Android projects, with their pods.
+
+It ends with what to do next. These are the main commands:
+
+| To run it | Command |
 |---|---|
-| `./setup.sh web` | Runs it in the browser |
-| `./setup.sh ios` | Installs it on an iPhone simulator. Needs Xcode and CocoaPods |
-| `./setup.sh android` | Installs it on an Android emulator. Needs Android Studio |
-| `./setup.sh both` | Both phones, one after the other |
+| In the browser | `npm run web` |
+| On an iPhone simulator | `npm run ios:release` |
+| On a real iPhone | `npm run ios:release -- --device`, after choosing your team in Xcode |
+| On an Android emulator | `npm run android:release` |
+| On a real Android phone | `npm run android:release -- --device` |
 
-Add `--device` to choose a connected phone. A real iPhone also needs a signing team, set in Xcode. Add `--dev` for a version that updates as you edit files. Without it, the installed app runs on its own.
+The `release` commands install the app with its own name and icon, and it then runs without the computer. Use `npm run ios:build` or `npm run android:build` for a version that updates as you edit files.
 
-It won't overwrite your settings. If a tool is missing, it says what to install. It doesn't install Xcode or Android Studio, but it installs CocoaPods if you have Homebrew.
+You can run the script again at any time. It keeps your settings. If one phone isn't ready, you can still use the others.
+
+**Xcode version:** [Expo asks for](https://docs.expo.dev/versions/v58.0.0/) 26.4 or newer. With 26.0 to 26.3 the script warns you and carries on, but the iPhone build may fail. If you have several Xcodes in Applications, it uses the newest when the chosen one is too old.
 
 If your Mac says "permission denied", run `bash setup.sh` instead.
 
@@ -75,8 +91,8 @@ Changing the app name also changes the app's id, so the phone treats it as a new
 
 | How you run it | What to do |
 |---|---|
-| In the browser, or installed with `--dev` | Most changes show when you save. After changing `appName` or `.env.local`, stop it with Ctrl+C and run the same command again |
-| Installed on a simulator, emulator or phone | Run the same command again, such as `./setup.sh ios`. It rebuilds the app and replaces the old one |
+| In the browser, or installed with `npm run ios:build` or `npm run android:build` | Most changes show when you save. After changing `appName` or `.env.local`, stop it with Ctrl+C and run the same command again |
+| Installed on a simulator, emulator or phone | Run the same command again, such as `npm run ios:release`. It rebuilds the app and replaces the old one |
 
 If you changed the app name, the new app is installed beside the old one. Delete the old one yourself.
 
