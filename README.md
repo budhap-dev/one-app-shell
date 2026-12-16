@@ -45,7 +45,7 @@ You can run the script again at any time. It keeps your settings. If one phone i
 
 **Xcode version:** [Expo asks for](https://docs.expo.dev/versions/v58.0.0/) 26.4 or newer. With 26.0 to 26.3 the script warns you and carries on, but the iPhone build may fail. If you have several Xcodes in Applications, it uses the newest when the chosen one is too old.
 
-If your Mac says "permission denied", run `bash setup.sh` instead.
+`npm run setup` does the same, and also works if your Mac says "permission denied".
 
 ### Step by step
 
