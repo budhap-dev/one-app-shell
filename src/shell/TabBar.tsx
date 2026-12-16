@@ -1,5 +1,5 @@
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -82,7 +82,10 @@ function Tab({ item, minHeight, selected, onPress }: { item: TabItem; minHeight?
   const [pressed, setPressed] = useState(false);
   const rest = selected ? 1 : 0;
   const lift = useSharedValue(rest);
+  // After a quick tap, React Native calls an old onPressOut once the tab has opened. The ref gives it the new value.
+  const latestRest = useRef(rest);
   useEffect(() => {
+    latestRest.current = rest;
     lift.set(still ? rest : withSpring(rest, spring));
   }, [lift, rest, still]);
   const rail = minHeight !== undefined;
@@ -107,7 +110,7 @@ function Tab({ item, minHeight, selected, onPress }: { item: TabItem; minHeight?
       onPressOut={() => {
         setPressed(false);
         // Finishes rising first, so a very quick tap still shows.
-        if (!still) lift.set(withSequence(withTiming(pressedLift, { duration: 120 }), withDelay(60, withSpring(rest, spring))));
+        if (!still) lift.set(withSequence(withTiming(pressedLift, { duration: 120 }), withDelay(60, withSpring(latestRest.current, spring))));
       }}
       style={{ ...(rail ? { minHeight } : { flex: 1, minHeight: barHeight }), zIndex: pressed || selected ? 1 : 0, alignItems: 'center', justifyContent: 'center', gap: space.xs, paddingVertical: rail ? Math.min(space.s, (minHeight - tabContent) / 2) : space.s, paddingHorizontal: 2 }}
     >
