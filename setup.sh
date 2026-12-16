@@ -5,10 +5,13 @@ set -uo pipefail
 cd "$(dirname "$0")" || exit 1
 
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
-  bold=$'\033[1m' dim=$'\033[2m' red=$'\033[31m' green=$'\033[32m' yellow=$'\033[33m' blue=$'\033[34m' cyan=$'\033[36m' plain=$'\033[0m' live=yes
+  bold=$'\033[1m' dim=$'\033[2m' red=$'\033[31m' green=$'\033[32m' yellow=$'\033[33m' blue=$'\033[34m' cyan=$'\033[36m' plain=$'\033[0m'
 else
-  bold='' dim='' red='' green='' yellow='' blue='' cyan='' plain='' live=''
+  bold='' dim='' red='' green='' yellow='' blue='' cyan='' plain=''
 fi
+# Only a terminal can redraw a line, so a log file gets no moving loader.
+live=''
+[ ! -t 1 ] || live=yes
 
 case "${1:-}" in
   '') ;;
@@ -29,7 +32,7 @@ mkdir -p .expo
 
 part=0
 section() { part=$((part + 1)); printf '\n%s %d %s %s%s%s\n' "$bold$blue" "$part" "$plain" "$bold" "$1" "$plain"; }
-line() { printf '   %s %-18s %s\n' "$1" "$2" "${3:-}"; }
+line() { still; printf '   %s %-18s %s\n' "$1" "$2" "${3:-}"; }
 good() { line "${green}✓$plain" "$1" "$dim${2:-}$plain"; }
 warn() { line "$yellow!$plain" "$1" "${2:-}"; }
 bad() { line "${red}✗$plain" "$1" "${2:-}"; }
@@ -38,20 +41,54 @@ command_line() { printf '       %s%s%s\n' "$bold$cyan" "$1" "$plain"; }
 heading() { printf '\n   %s%s%s\n' "$bold" "$1" "$plain"; }
 has() { command -v "$1" >/dev/null 2>&1; }
 
-child=''
-trap '[ -z "$child" ] || kill "$child" 2>/dev/null; [ -z "$live" ] || printf "\r\033[K\033[?25h"; echo "Stopped. Run ./setup.sh again to carry on."; exit 130' INT TERM
+child='' spinner='' step=0 steps=0
+trap 'for job in $child $spinner; do kill "$job" 2>/dev/null; done; [ -z "$live" ] || printf "\r\033[K\033[?25h"; echo "Stopped. Run ./setup.sh again to carry on."; exit 130' INT TERM
 
-# run "Label" command...  Shows that it is working, and keeps the output in the log.
+# draw "Label" start tick  Draws the loader once: a spinner, a box for each step, and a timer.
+draw() {
+  local frames=(⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏) boxes='' box note='checking, '
+  if [ "$steps" -gt 0 ]; then
+    for ((box = 1; box <= steps; box++)); do
+      # The box for the current step blinks.
+      if [ "$box" -lt "$step" ] || { [ "$box" = "$step" ] && [ $(($3 / 5 % 2)) = 0 ]; }; then boxes+=■; else boxes+=□; fi
+    done
+    boxes="$cyan$boxes$plain " note="step $step of $steps, "
+  elif [ -n "$child" ]; then
+    note=''
+  fi
+  printf '\r\033[K   %s %-18s %s' "$cyan${frames[$3 % 10]}$plain" "$1" "$boxes$dim$note$((SECONDS - $2))s$plain"
+}
+
+# busy "Label"  Shows the loader while this script checks something itself. The next line() ends it.
+busy() {
+  still
+  [ -n "$live" ] || return 0
+  printf '\033[?25l'
+  # It also ends if this script is gone.
+  (start=$SECONDS tick=0; while kill -0 $$ 2>/dev/null; do draw "$1" "$start" "$((tick++))"; sleep 0.1; done) &
+  spinner=$!
+}
+still() {
+  [ -n "$spinner" ] || return 0
+  kill "$spinner" 2>/dev/null
+  wait "$spinner" 2>/dev/null
+  spinner=''
+  printf '\r\033[K\033[?25h'
+}
+
+# run "Label" command...  Shows the loader while the command works, and keeps its output in the log.
 run() {
-  local label=$1 start=$SECONDS frames=(⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏) i=0 result=0
+  local label=$1 start=$SECONDS tick=0 result=0
   shift
+  still
+  [ "$steps" = 0 ] || step=$((step + 1))
   printf '\n--- %s\n' "$*" >>"$log"
   "$@" >>"$log" 2>&1 </dev/null &
   child=$!
   if [ -n "$live" ]; then
     printf '\033[?25l'
     while kill -0 "$child" 2>/dev/null; do
-      printf '\r   %s %-18s %s' "$cyan${frames[i++ % 10]}$plain" "$label" "$dim$((SECONDS - start))s$plain"
+      draw "$label" "$start" "$((tick++))"
       sleep 0.1
     done
     printf '\r\033[K\033[?25h'
@@ -99,6 +136,7 @@ at_least() { echo "${1:-0}" | awk -F. -v a="$2" -v b="$3" '{ exit !($1 > a || ($
 check_ios() {
   [ "$(uname)" = Darwin ] || { warn Xcode 'iPhone builds need a Mac'; return; }
   local version found folder newest='' newest_version=''
+  busy Xcode
   version=$(xcode_version)
   if ! at_least "$version" 26 4; then
     # A Mac can have a newer Xcode than the one it is set to use, or be set to use the smaller command line tools.
@@ -136,6 +174,7 @@ check_ios() {
     hint 'Carrying on. If the build fails, update Xcode first.'
     old_xcode=$version
   fi
+  busy 'iPhone simulator'
   if xcrun simctl list devices available 2>/dev/null | grep iPhone >/dev/null; then
     simulator=yes
     good 'iPhone simulator' 'found'
@@ -147,6 +186,7 @@ check_ios() {
   case "${LC_ALL:-${LANG:-}}" in *UTF-8 | *utf-8 | *UTF8 | *utf8) ;; *) export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 ;; esac
   if ! has pod && has brew; then run 'Adding CocoaPods' brew install cocoapods || show_errors; fi
   if has pod; then
+    busy CocoaPods
     good CocoaPods "$(pod --version 2>/dev/null | tail -n 1)"
     ios=yes
   else
@@ -168,6 +208,7 @@ check_android() {
   fi
   good 'Android SDK' "$sdk"
 
+  busy Java
   if ! java_works; then
     # Android Studio comes with the Java that the build needs.
     local studio
@@ -185,6 +226,7 @@ check_android() {
   fi
   good Java "$("${JAVA_HOME:+$JAVA_HOME/bin/}java" -version 2>&1 | awk -F'"' '/version "/ { print $2; exit }')"
   android=yes
+  busy 'Android emulator'
   if [ -n "$("$sdk/emulator/emulator" -list-avds 2>/dev/null | grep -v '|')" ]; then
     emulator=yes
     good 'Android emulator' 'found'
@@ -195,6 +237,11 @@ check_android() {
 
 check_ios
 check_android
+
+# Every "run" from here on: packages, customise/ and the icon, then two for iPhone and one for Android.
+steps=3
+[ -z "$ios" ] || steps=$((steps + 2))
+[ -z "$android" ] || steps=$((steps + 1))
 
 section 'Packages'
 if ! run 'npm install' npm install --no-audit --no-fund; then
@@ -240,7 +287,7 @@ run 'Name and icon' npm run icon || { show_errors; failed=yes; }
 if [ -n "$ios" ]; then
   # The second try fetches the newest list of pods, which fixes most failures.
   if run 'iPhone project' npx expo prebuild --platform ios --no-clean --no-install &&
-    { run Pods npm run pods || run 'Pods, again' npm run pods -- --repo-update; }; then :; else
+    { run Pods npm run pods || { step=$((step - 1)); run 'Pods, again' npm run pods -- --repo-update; }; }; then :; else
     show_errors
     ios='' failed=yes
   fi
