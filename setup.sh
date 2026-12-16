@@ -13,15 +13,19 @@ fi
 live=''
 [ ! -t 1 ] || live=yes
 
+clean=''
 case "${1:-}" in
   '') ;;
+  --clean) clean=yes ;;
   -h | --help)
-    echo 'Usage: ./setup.sh'
+    echo 'Usage: ./setup.sh [--clean]'
     echo 'Checks your tools and settings, installs the packages and pods, then says how to run the app.'
+    echo '--clean first removes the packages, the pods, ios/, android/ and the files Xcode built for them, so all are made again.'
+    echo 'Your code, customise/ and .env.local stay. Changes made in Xcode or Android Studio, such as the signing team, are lost.'
     exit 0
     ;;
   *)
-    echo "./setup.sh takes no options. It gets the project ready, then says how to run it." >&2
+    echo "./setup.sh doesn't know '$1'. The only option is --clean, which installs everything again." >&2
     exit 1
     ;;
 esac
@@ -243,6 +247,31 @@ steps=3
 [ -z "$ios" ] || steps=$((steps + 2))
 [ -z "$android" ] || steps=$((steps + 1))
 
+if [ -n "$clean" ]; then
+  steps=$((steps + 1))
+  section Clean
+  # Only what this run can make again. The tools for a phone may not be ready.
+  old=(node_modules)
+  if [ -n "$ios" ]; then
+    old+=(ios)
+    # Xcode keeps its built files for every project in one place. These are the ones for this folder.
+    for folder in "$HOME"/Library/Developer/Xcode/DerivedData/*/; do
+      case $(plutil -extract WorkspacePath raw "${folder}info.plist" 2>/dev/null) in
+        "$PWD"/ios/* | "$(pwd -P)"/ios/*) old+=("${folder%/}") ;;
+      esac
+    done
+  elif [ -d ios ]; then
+    warn ios/ 'kept, because the iPhone tools are not ready'
+  fi
+  if [ -n "$android" ]; then old+=(android); elif [ -d android ]; then warn android/ 'kept, because the Android tools are not ready'; fi
+  if ! run 'Remove old files' rm -rf "${old[@]}"; then
+    show_errors
+    hint 'Close Xcode, Android Studio and anything running the app, then run this again.'
+    exit 1
+  fi
+  for folder in "${old[@]}"; do hint "$dim${folder/#$HOME/~}$plain"; done
+fi
+
 section 'Packages'
 if ! run 'npm install' npm install --no-audit --no-fund; then
   show_errors
@@ -341,6 +370,7 @@ else
   not_ready 'Android emulator'
 fi
 
-printf '\n  %sTo use a real phone, see "On a real phone" in README.md.%s\n\n' "$dim" "$plain"
+printf '\n  %sIf a build fails, run ./setup.sh --clean to install everything again, then build.%s\n' "$dim" "$plain"
+printf '  %sTo use a real phone, see "On a real phone" in README.md.%s\n\n' "$dim" "$plain"
 
 [ -z "$failed" ]

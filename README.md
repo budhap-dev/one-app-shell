@@ -43,9 +43,17 @@ The `release` commands install the app with its own name and icon, and it then r
 
 You can run the script again at any time. It keeps your settings. If one phone isn't ready, you can still use the others.
 
+**If a build fails, or something is out of step,** start fresh:
+
+```
+./setup.sh --clean
+```
+
+This first removes the packages, `ios/` with its pods, `android/`, and the files Xcode built for this project. Then it installs and makes them all again, so it takes longer and needs the network. Your code, `customise/` and `.env.local` stay. Changes you made in Xcode or Android Studio, such as the signing team, are lost. If the tools for one phone aren't ready, its folder is kept.
+
 **Xcode version:** [Expo asks for](https://docs.expo.dev/versions/v58.0.0/) 26.4 or newer. With 26.0 to 26.3 the script warns you and carries on, but the iPhone build may fail. If you have several Xcodes in Applications, it uses the newest when the chosen one is too old.
 
-`npm run setup` does the same, and also works if your Mac says "permission denied".
+`npm run setup` does the same, and also works if your Mac says "permission denied". To start fresh that way, use `npm run setup -- --clean`.
 
 ### On a real phone
 
